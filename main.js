@@ -4,10 +4,10 @@
 import { View, div } from "gpui-kit";
 import { h_flex } from "gpui-base";
 import { agents, appHome, checking, focused, hc, notify, readTextFile, run, theme, watchFolder } from "herdr";
-import { createInserter, parsePrompts, runPrompt } from "./prompts.js";
+import { createInserter, createRunner, focusTarget, parsePrompts } from "./prompts.js";
 
 const RUN_IO = {
-  terminal: () => focused()?.terminal ?? null,
+  terminal: () => focusTarget(focused()),
   send: (terminal, text) => hc(["send", terminal, text]),
   notify: (message) => notify({ title: "Prompt bar", body: message, level: "error" }),
 };
@@ -19,6 +19,7 @@ export default class PromptBar extends View {
   init(_props, cx) {
     this.items = [];
     this.insert = createInserter();
+    this.runPrompt = createRunner();
     cx.spawn(async (cx) => {
       await this.reload();
       cx.notify();
@@ -47,7 +48,7 @@ export default class PromptBar extends View {
   io(cx) {
     return {
       // focused().agent only names agent blocks; agents() lists every terminal that reports a status
-      hasTarget: () => agents().some((a) => a.address === focused()?.terminal),
+      hasTarget: () => agents().some((a) => a.address === focusTarget(focused())),
       read: () => cx.read_from_clipboard(),
       write: (text) => cx.write_to_clipboard(text),
       paste: () => run("terminal.paste"),
@@ -86,7 +87,7 @@ export default class PromptBar extends View {
     return bar.children(
       this.items.map((item, i) =>
         item.run
-          ? this.button(t, `prompt-${i}`, "▶ " + item.label, (_, cx) => cx.spawn(() => runPrompt(item.text, RUN_IO)))
+          ? this.button(t, `prompt-${i}`, "▶ " + item.label, (_, cx) => cx.spawn(() => this.runPrompt(item.text, RUN_IO)))
           : this.button(t, `prompt-${i}`, item.label, (_, cx) => cx.spawn((cx) => this.insert(item.text, this.io(cx)))),
       ),
     );

@@ -20,15 +20,31 @@ export function parsePrompts(markdown) {
     .filter((p) => p.text);
 }
 
+/** The terminal that receives terminal commands: a terminal.show replacement wins over the pane's own. */
+export function focusTarget(focus) {
+  return focus?.shown ?? focus?.terminal ?? null;
+}
+
 /**
- * Sends text plus Enter to the focused terminal (agent or shell) and reports a failed send.
+ * Returns run(text, io): sends text plus Enter to the focused terminal (agent or shell), one send at a time,
+ * so a double click cannot run a script twice. A failed or rejected send is reported via notify.
  * io: { terminal(): string | null, send(terminal, text): Promise<{ code, stdout, stderr }>, notify(message) }
  */
-export async function runPrompt(text, io) {
-  const terminal = io.terminal();
-  if (!terminal) return;
-  const result = await io.send(terminal, text);
-  if (result.code !== 0) io.notify(result.stderr || result.stdout);
+export function createRunner() {
+  let busy = false;
+  return async function run(text, io) {
+    const terminal = io.terminal();
+    if (busy || !terminal) return;
+    busy = true;
+    try {
+      const result = await io.send(terminal, text);
+      if (result.code !== 0) io.notify(result.stderr || result.stdout);
+    } catch (err) {
+      io.notify(String(err));
+    } finally {
+      busy = false;
+    }
+  };
 }
 
 /** The pasted text: a blank line first so the block sits under what the user typed. */

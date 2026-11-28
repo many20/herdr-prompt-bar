@@ -174,8 +174,8 @@ Spec: Abschnitt „Modus pro Prompt: `{run}`".
 
 **Schnittstellen:**
 - Ändert: `parsePrompts(markdown) → { label: string, text: string, run: boolean }[]` – Überschrift endet auf ` {run}` → `run: true`, Beschriftung ohne ` {run}`; sonst `run: false`.
-- Erzeugt: `runPrompt(text: string, io): Promise<void>` mit `io = { terminal(): string | null, send(terminal, text): Promise<{ code, stdout, stderr }>, notify(message: string) }` – kein Terminal → return; `send`; Exit-Code ≠ 0 → `notify(stderr || stdout)`.
-- `main.js`: Ausführ-Buttons mit `▶ ` vor der Beschriftung; Klick → `runPrompt` mit `terminal` = `focused()?.terminal`, `send` = `hc(["send", terminal, text])`, `notify` = `notify({ title: "Prompt bar", body: message, level: "error" })`; sonst wie bisher `insert`.
+- Erzeugt (nach Review): `focusTarget(focus) → shown ?? terminal ?? null` (auch für die Agent-Prüfung) und `createRunner() → run(text, io)`: eine Ausführung gleichzeitig, abgelehnte Sendung → `notify(String(err))`; `io` = `io = { terminal(): string | null, send(terminal, text): Promise<{ code, stdout, stderr }>, notify(message: string) }` – kein Terminal → return; `send`; Exit-Code ≠ 0 → `notify(stderr || stdout)`.
+- `main.js`: Ausführ-Buttons mit `▶ ` vor der Beschriftung; Klick → `run` mit `terminal` = `focusTarget(focused())`, `send` = `hc(["send", terminal, text])`, `notify` = `notify({ title: "Prompt bar", body: message, level: "error" })`; sonst wie bisher `insert`.
 
 - [ ] **Schritt 1: Failing Tests schreiben** – bestehende `parsePrompts`-Erwartungen um `run: false` ergänzen; neu: „`{run}` suffix marks a run prompt and is stripped from the label", „other braces stay in the label", „runPrompt sends the text to the focused terminal", „runPrompt does nothing without a terminal", „runPrompt notifies when send fails".
 - [ ] **Schritt 2: `bun test` → FAIL** (fehlendes `run` / `runPrompt`).

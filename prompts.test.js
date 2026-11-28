@@ -1,5 +1,5 @@
 import { test, expect } from "bun:test";
-import { parsePrompts, blockText, createInserter, runPrompt } from "./prompts.js";
+import { parsePrompts, blockText, createInserter, createRunner, focusTarget } from "./prompts.js";
 
 test("parses headings in file order and ignores preamble", () =>
   expect(parsePrompts("Notes\n## Enhance\nDo A\n\n## Review\nDo B\n")).toEqual([
@@ -21,31 +21,55 @@ test("missing file or no headings gives no prompts", () => {
 });
 test("drops empty prompts", () => expect(parsePrompts("## Empty\n\n## Full\nx")).toEqual([{ label: "Full", text: "x", run: false }]));
 
-function fakeRunIo({ terminal = "t1", code = 0, stderr = "" } = {}) {
+function fakeRunIo({ terminal = "t1", code = 0, stderr = "", rejects = false } = {}) {
   const io = {
     sent: [],
     notes: [],
     terminal: () => terminal,
-    send: async (t, text) => { io.sent.push([t, text]); return { code, stdout: "", stderr }; },
+    send: async (t, text) => {
+      io.sent.push([t, text]);
+      if (rejects) throw new Error("hc timed out");
+      return { code, stdout: "", stderr };
+    },
     notify: (message) => io.notes.push(message),
   };
   return io;
 }
-test("runPrompt sends the text to the focused terminal", async () => {
+test("run sends the text to the focused terminal", async () => {
   const io = fakeRunIo();
-  await runPrompt("git status", io);
+  await createRunner()("git status", io);
   expect(io.sent).toEqual([["t1", "git status"]]);
   expect(io.notes).toEqual([]);
 });
-test("runPrompt does nothing without a terminal", async () => {
+test("run does nothing without a terminal", async () => {
   const io = fakeRunIo({ terminal: null });
-  await runPrompt("git status", io);
+  await createRunner()("git status", io);
   expect(io.sent).toEqual([]);
 });
-test("runPrompt notifies when send fails", async () => {
+test("run notifies when send fails", async () => {
   const io = fakeRunIo({ code: 1, stderr: "terminal is blocked" });
-  await runPrompt("git status", io);
+  await createRunner()("git status", io);
   expect(io.notes).toEqual(["terminal is blocked"]);
+});
+test("run notifies when send rejects, then accepts the next click", async () => {
+  const run = createRunner();
+  const io = fakeRunIo({ rejects: true });
+  await run("git status", io);
+  expect(io.notes).toEqual(["Error: hc timed out"]);
+  const ok = fakeRunIo();
+  await run("git status", ok);
+  expect(ok.sent).toEqual([["t1", "git status"]]);
+});
+test("run ignores a second click while one is in flight", async () => {
+  const run = createRunner();
+  const io = fakeRunIo();
+  await Promise.all([run("git status", io), run("git status", io)]);
+  expect(io.sent).toEqual([["t1", "git status"]]);
+});
+test("focusTarget prefers the shown terminal over the pane's own", () => {
+  expect(focusTarget({ terminal: "t5k", shown: "t4g" })).toBe("t4g");
+  expect(focusTarget({ terminal: "t5k", shown: null })).toBe("t5k");
+  expect(focusTarget(null)).toBe(null);
 });
 test("blockText prefixes a blank line", () => expect(blockText("Do A")).toBe("\n\nDo A"));
 
