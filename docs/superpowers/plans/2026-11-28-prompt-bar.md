@@ -162,3 +162,25 @@ Run: `bun test` → alle grün. `herdr-app check "%USERPROFILE%\.config\herdr-ap
 git add main.js prompts.md README.md
 git commit -m "feat: prompt bar buttons from prompts.md"
 ```
+
+---
+
+### Task 4: Modus `{run}` – Prompt im fokussierten Terminal ausführen
+
+Spec: Abschnitt „Modus pro Prompt: `{run}`".
+
+**Dateien:**
+- Ändern: `prompts.js`, `prompts.test.js`, `main.js`, `README.md`, `prompts.md` (ein Beispiel `## git status {run}` mit `git status`)
+
+**Schnittstellen:**
+- Ändert: `parsePrompts(markdown) → { label: string, text: string, run: boolean }[]` – Überschrift endet auf ` {run}` → `run: true`, Beschriftung ohne ` {run}`; sonst `run: false`.
+- Erzeugt: `runPrompt(text: string, io): Promise<void>` mit `io = { terminal(): string | null, send(terminal, text): Promise<{ code, stdout, stderr }>, notify(message: string) }` – kein Terminal → return; `send`; Exit-Code ≠ 0 → `notify(stderr || stdout)`.
+- `main.js`: Ausführ-Buttons mit `▶ ` vor der Beschriftung; Klick → `runPrompt` mit `terminal` = `focused()?.terminal`, `send` = `hc(["send", terminal, text])`, `notify` = `notify({ title: "Prompt bar", body: message, level: "error" })`; sonst wie bisher `insert`.
+
+- [ ] **Schritt 1: Failing Tests schreiben** – bestehende `parsePrompts`-Erwartungen um `run: false` ergänzen; neu: „`{run}` suffix marks a run prompt and is stripped from the label", „other braces stay in the label", „runPrompt sends the text to the focused terminal", „runPrompt does nothing without a terminal", „runPrompt notifies when send fails".
+- [ ] **Schritt 2: `bun test` → FAIL** (fehlendes `run` / `runPrompt`).
+- [ ] **Schritt 3: `prompts.js` umsetzen.**
+- [ ] **Schritt 4: `bun test` → alle grün.**
+- [ ] **Schritt 5: `main.js`, `README.md`, `prompts.md` anpassen, kopieren, `herdr-app check` → Exit 0, Screenshot zeigt `▶ git status`.**
+- [ ] **Schritt 6: Handtest mit Mario** – im `pwsh`-Terminal `▶ git status` klicken → läuft und zeigt die Ausgabe; „Enhance prompt" im pwsh weiterhin ohne Wirkung.
+- [ ] **Schritt 7: Commit** `feat: {run} prompts execute in the focused terminal`
