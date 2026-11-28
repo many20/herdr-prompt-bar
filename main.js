@@ -2,7 +2,7 @@
 
 import { View, div } from "gpui-kit";
 import { h_flex } from "gpui-base";
-import { appHome, checking, focused, readTextFile, run, theme, watchFolder } from "herdr";
+import { agents, appHome, checking, focused, readTextFile, run, theme, watchFolder } from "herdr";
 import { createInserter, parsePrompts } from "./prompts.js";
 
 const DIR = appHome() + "/mods/prompt-bar";
@@ -39,7 +39,8 @@ export default class PromptBar extends View {
   // Agents only: a plain shell without bracketed paste would run each pasted line.
   io(cx) {
     return {
-      hasTarget: () => Boolean(focused()?.agent),
+      // focused().agent only names agent blocks; agents() lists every terminal that reports a status
+      hasTarget: () => agents().some((a) => a.address === focused()?.terminal),
       read: () => cx.read_from_clipboard(),
       write: (text) => cx.write_to_clipboard(text),
       paste: () => run("terminal.paste"),

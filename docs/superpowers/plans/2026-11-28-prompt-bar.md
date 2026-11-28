@@ -13,7 +13,8 @@
 ## Globale Vorgaben
 
 - Plattformübergreifend, keine Abhängigkeiten: kein `exec`, kein PowerShell, kein Node, keine npm-Pakete im Mod.
-- Mod-Name/Ordner: `prompt-bar`; Link `~/.config/herdr-app/mods/prompt-bar` → Repo (Windows `mklink /J`, sonst `ln -s`).
+- Mod-Name/Ordner: `prompt-bar`; Installation = Kopie von `mod.json`, `main.js`, `prompts.js`, `prompts.md` nach `~/.config/herdr-app/mods/prompt-bar/` (wie alle herdr-app-Mods; Links lädt herdr-app, bemerkt dort aber keine Änderungen).
+- Einfügen nur, wenn das fokussierte Terminal ein Agent ist: `agents().some((a) => a.address === focused()?.terminal)`. In normalen Shells ohne Bracketed Paste würde jede Zeile ausgeführt. `focused().agent` taugt dafür nicht, es meldet nur Agent-Blöcke.
 - `mod.json`: `{ "place": "bottom", "size": 36 }`.
 - Prompt-Datei zur Laufzeit: `appHome() + "/mods/prompt-bar/prompts.md"`.
 - Format: `## <Name>` beginnt einen Prompt; Text davor ignoriert; Reihenfolge wie in der Datei.
@@ -32,7 +33,7 @@
 
 ---
 
-### Task 1: Spike – Gerüst, Link und die Risiken
+### Task 1: Spike – Gerüst, Installation und die Risiken
 
 Ziel: klären, ob der Ansatz trägt, bevor Logik gebaut wird. Das Gerüst bleibt, der fest verdrahtete Button fliegt in Task 3 raus.
 
@@ -40,12 +41,12 @@ Ziel: klären, ob der Ansatz trägt, bevor Logik gebaut wird. Das Gerüst bleibt
 - Erstellen: `mod.json`, `main.js`, `.gitignore` (`node_modules/`)
 
 **Schnittstellen:**
-- Erzeugt: Mod `prompt-bar` wird von herdr-app über den Link geladen.
+- Erzeugt: Mod `prompt-bar` wird von herdr-app aus `mods/prompt-bar/` geladen.
 
-- [ ] **Schritt 1: Link anlegen**
+- [ ] **Schritt 1: Mod-Ordner anlegen und Dateien kopieren**
 
-Run (cmd): `mklink /J "%USERPROFILE%\.config\herdr-app\mods\prompt-bar" "C:\Users\MarioAdrian\Documents\GitHub\herdr-prompt-bar"`
-Erwartet: `Junction created …`
+Run: `mkdir -p ~/.config/herdr-app/mods/prompt-bar && cp mod.json main.js ~/.config/herdr-app/mods/prompt-bar/` (nach jeder Änderung erneut kopieren)
+Erwartet: Der Ordner enthält `mod.json` und `main.js`.
 
 - [ ] **Schritt 2: `mod.json` und minimales `main.js` schreiben**
 
@@ -57,7 +58,7 @@ Run: `herdr-app check "%USERPROFILE%\.config\herdr-app\mods\prompt-bar"` → Exi
 
 - [ ] **Schritt 4: Handtest mit Mario (Go/No-Go)**
 
-In Claude Code „Test" tippen, auf „Spike" klicken. Erwartet: Unter „Test" erscheinen Leerzeile, „Zeile 1", „Zeile 2" im selben Terminal; nichts wird abgeschickt. Ergebnis der Risiken aus der Spec (Fokus, kein Abschicken, Zwischenablage im Handler, Link) an Mario melden. Bei No-Go: stoppen und mit Mario neu entscheiden.
+In Claude Code „Test" tippen, auf „Spike" klicken. Erwartet: Unter „Test" erscheinen Leerzeile, „Zeile 1", „Zeile 2" im selben Terminal; nichts wird abgeschickt. Ergebnis der Risiken aus der Spec (Fokus, kein Abschicken, Zwischenablage im Handler) an Mario melden. Bei No-Go: stoppen und mit Mario neu entscheiden.
 
 - [ ] **Schritt 5: Commit**
 
@@ -126,7 +127,7 @@ git commit -m "feat: parse prompts.md"
 **Dateien:**
 - Ändern: `main.js` (Spike-Button ersetzen)
 - Erstellen: `prompts.md` (kurzer Hinweis oben, dann `## Enhance prompt` mit dem Abschnitt ab „## Instructions:" aus `C:\Users\MarioAdrian\Documents\GitHub\ticket-handler-app\PROMPTS.md` ohne die URL-Zeile; dessen eigene `##`-Überschriften zu `###` herabstufen)
-- Erstellen: `README.md` (Deutsch: Zweck in einem Satz, Link-Befehle für Windows und macOS/Linux, Format von `prompts.md`, Grenze: nur Text in der Zwischenablage wird wiederhergestellt, `bun test`)
+- Erstellen: `README.md` (Deutsch: Zweck in einem Satz, Kopierbefehle für Windows und macOS/Linux, Format von `prompts.md`, Grenze: nur Text in der Zwischenablage wird wiederhergestellt, `bun test`)
 
 **Schnittstellen:**
 - Verbraucht: `parsePrompts`, `blockText` aus `prompts.js` (Task 2).
@@ -138,7 +139,7 @@ git commit -m "feat: parse prompts.md"
 
 - [ ] **Schritt 2: `insert(text, cx)` umsetzen**
 
-Ablauf: `focused()?.terminal` null → return. `const saved = cx.read_from_clipboard()`. `cx.write_to_clipboard(blockText(text))`. `run("terminal.paste")`. `await cx.sleep(300)`. `if (saved !== undefined) cx.write_to_clipboard(saved)`. Kommentar: `// shortcut: restores text only; an image or empty clipboard keeps the prompt, upgrade if that bothers in practice`.
+Ablauf in `createInserter()` aus `prompts.js` (testbar, I/O wird hineingegeben): Läuft schon ein Einfügen oder ist kein Agent fokussiert → return. `saved = read()`; `write(blockText(text))`; `paste()`; `await sleep(300)`; im `finally` `saved` zurückschreiben (falls nicht `undefined`) und die Sperre lösen. `main.js` liefert das I/O: `hasTarget` = Agent-Prüfung aus den globalen Vorgaben, `read`/`write` = `cx.read_from_clipboard`/`cx.write_to_clipboard`, `paste` = `run("terminal.paste")`, `sleep` = `cx.sleep`. Tests in `prompts.test.js`: Block einfügen und wiederherstellen; zweiter Klick während eines laufenden wird ignoriert; Fehler beim Einfügen stellt trotzdem wieder her; ohne Agent passiert nichts. Kommentar: `// shortcut: restores text only; an image or empty clipboard keeps the prompt, upgrade if that bothers in practice`.
 
 - [ ] **Schritt 3: `render()` umsetzen**
 
