@@ -81,4 +81,3 @@ Nur Theme-Farben (laut `AGENTS.md`). Kompakte Buttons in einer Reihe; Verhalten 
 
 - Details zum Button-Stil, Überlauf, Fehleranzeige (z. B. wenn PowerShell fehlschlägt).
 - Seiteneffekte in `init()` mit `checking()` absichern.
-- Code und Kommentare auf Englisch.
