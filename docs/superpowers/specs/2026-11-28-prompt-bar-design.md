@@ -8,15 +8,15 @@ Mario schreibt einen eigenen Prompt in ein Agenten-Terminal (Claude Code usw.) u
 
 - Ein Button pro gespeichertem Prompt, immer sichtbar am unteren Rand des herdr-app-Fensters.
 - Ein Klick fügt den Prompt an der Cursorposition des fokussierten Terminals ein; nichts wird abgeschickt.
-- Prompts sind einfache Dateien, ohne Code bearbeitbar; neue Dateien erscheinen ohne Neustart.
+- Prompts liegen in einer Markdown-Datei, ohne Code bearbeitbar; Änderungen erscheinen ohne Neustart.
 - Die Zwischenablage ist nach einem Klick unverändert.
+- Plattformübergreifend (Windows, macOS, Linux) und ohne Abhängigkeiten: nur die Mod-API von herdr-app, keine externen Programme (kein PowerShell, kein Node).
 
 ## Nicht-Ziele
 
 - Platzhalter (`{{TaskTitle}}` …) oder Ticket-Kontext.
 - Prompts in der Oberfläche bearbeiten.
 - Die Herdr-TUI (`herdr` / `config.toml`); nur herdr-app.
-- Andere Plattformen als Windows.
 
 ## Anti-Ziele
 
@@ -34,9 +34,10 @@ Mario schreibt einen eigenen Prompt in ein Agenten-Terminal (Claude Code usw.) u
 ### Ablageort
 
 - Repo: `C:\Users\MarioAdrian\Documents\GitHub\herdr-prompt-bar`.
-- herdr-app lädt Mods aus `~/.config/herdr-app/mods/<name>/`. Das Repo wird dort als `prompt-bar` per Verzeichnis-Junction eingebunden:
-  `mklink /J "%USERPROFILE%\.config\herdr-app\mods\prompt-bar" "C:\Users\MarioAdrian\Documents\GitHub\herdr-prompt-bar"`
-  (Entscheidung des Umsetzers: Folgt herdr-app keiner Junction, auf Symlink ausweichen oder einen Kopierschritt dokumentieren.)
+- herdr-app lädt Mods aus `~/.config/herdr-app/mods/<name>/`. Das Repo wird dort als `prompt-bar` verlinkt:
+  - Windows: `mklink /J "%USERPROFILE%\.config\herdr-app\mods\prompt-bar" "<Repo>"`
+  - macOS/Linux: `ln -s "<Repo>" ~/.config/herdr-app/mods/prompt-bar`
+  (Entscheidung des Umsetzers: Folgt herdr-app keinem Link, einen Kopierschritt dokumentieren.)
 
 ### Dateien
 
@@ -44,23 +45,29 @@ Mario schreibt einen eigenen Prompt in ein Agenten-Terminal (Claude Code usw.) u
 herdr-prompt-bar/
   mod.json        { "place": "bottom", "size": 36 }
   main.js         die Ansicht der Leiste
-  prompts/*.md    eine Datei pro Button
-  README.md       Installation (Junction) + Prompts hinzufügen
+  prompts.js      reine Logik (Parser, Textaufbau), ohne Herdr-Import
+  prompts.md      alle Prompts
+  README.md       Installation + Prompts hinzufügen
 ```
 
-- Button-Beschriftung = Dateiname ohne `.md`; Buttons alphabetisch sortiert.
-- `prompts/` wird mit `watchFolder` beobachtet; hinzugefügte, gelöschte oder umbenannte Dateien aktualisieren die Leiste sofort. Die Beobachtung in `View.close` beenden.
+### Format von `prompts.md`
+
+- Jede Überschrift `## <Name>` beginnt einen Prompt; `<Name>` ist die Button-Beschriftung.
+- Der Text bis zur nächsten `## `-Überschrift (bzw. Dateiende) ist der Prompt, ohne führende/abschließende Leerzeilen.
+- Text vor der ersten `## `-Überschrift wird ignoriert (Platz für Hinweise).
+- Reihenfolge der Buttons = Reihenfolge in der Datei.
+- Gelesen mit `readTextFile`; Änderungen über `watchFolder` auf den Mod-Ordner, danach neu lesen. Die Beobachtung in `View.close` beenden.
 - Prompts werden im Repo mitversioniert (entschieden).
 
 ### Verhalten beim Klick
 
 1. Ziel = `focused().terminal`. Ist es null, passiert nichts.
-2. Aktuellen Text der Zwischenablage sichern (`exec` PowerShell `Get-Clipboard -Raw`).
-3. Prompt in die Zwischenablage legen (`exec` PowerShell `Set-Clipboard`), mit einer Leerzeile davor, damit der Block unter dem eigenen Text steht (mein Vorschlag, leicht änderbar).
-4. `run("terminal.paste", { terminal })` – ein Einfügen, daher schicken Zeilenumbrüche nichts ab.
-5. Gesicherten Text der Zwischenablage zurückschreiben.
+2. Aktuellen Text der Zwischenablage sichern: `cx.read_from_clipboard()` (GPUI, plattformübergreifend).
+3. Prompt in die Zwischenablage legen: `cx.write_to_clipboard("\n\n" + prompt)` – die Leerzeile davor setzt den Block unter den eigenen Text (mein Vorschlag, leicht änderbar).
+4. `run("terminal.paste")` – fügt ins fokussierte Terminal ein; ein Einfügen schickt bei Zeilenumbrüchen nichts ab.
+5. Kurz warten, dann den gesicherten Text zurückschreiben.
 
-Grund für den Umweg über die Zwischenablage: Weder die Mod-API noch `hc` kann „Text einfügen ohne Enter" (`hc send` drückt immer Enter); `terminal.paste` ist der einzige Weg, der nicht abschickt. Wiederhergestellt wird nur Text; ein Bild in der Zwischenablage geht verloren (`shortcut:`-Kommentar im Code, für v1 akzeptabel).
+Grund für den Umweg über die Zwischenablage: Weder die Mod-API noch `hc` kann „Text einfügen ohne Enter" (`hc send` drückt immer Enter); `terminal.paste` ist der einzige Weg, der nicht abschickt. Wiederhergestellt wird nur Text; lag ein Bild oder nichts in der Zwischenablage, bleibt der Prompt darin (`shortcut:`-Kommentar im Code, für v1 akzeptabel).
 
 ### Aussehen
 
@@ -70,7 +77,8 @@ Nur Theme-Farben (laut `AGENTS.md`). Kompakte Buttons in einer Reihe; Verhalten 
 
 - Ein Klick auf einen Button in einem nicht fokussierbaren Mod unten muss `focused()` auf dem Terminal lassen, in dem Mario getippt hat.
 - `terminal.paste` muss in die Eingabe von Claude Code einfügen, ohne abzuschicken, auch bei mehrzeiligem Text.
-- herdr-app lädt einen Mod über eine Junction.
+- `cx.write_to_clipboard` ist im Klick-Handler verfügbar und `terminal.paste` sieht den neuen Inhalt.
+- herdr-app lädt einen Mod über einen Link (Junction/Symlink).
 
 ## Prüfung
 
@@ -79,5 +87,5 @@ Nur Theme-Farben (laut `AGENTS.md`). Kompakte Buttons in einer Reihe; Verhalten 
 
 ## Dem Umsetzer überlassen
 
-- Details zum Button-Stil, Überlauf, Fehleranzeige (z. B. wenn PowerShell fehlschlägt).
+- Details zum Button-Stil, Überlauf, Fehleranzeige.
 - Seiteneffekte in `init()` mit `checking()` absichern.
