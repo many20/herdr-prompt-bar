@@ -24,17 +24,17 @@
 
 ## Prüfschwerpunkte
 
-1. Wiederherstellen der Zwischenablage vor dem eigentlichen Einfügen würde den alten Inhalt einfügen → `await cx.sleep(300)` vor dem Wiederherstellen; Handtest in Aufgabe 3.
-2. `prompts.md` fehlt oder hat keine `## `-Überschrift → Hinweis in der Leiste statt Fehler → Tests `parsePrompts(null)` / ohne Überschrift in Aufgabe 2.
-3. Windows-Zeilenenden (`\r\n`) in `prompts.md` dürfen nicht als `\r` im Prompt landen → Test in Aufgabe 2.
-4. `###`-Unterüberschriften im Prompt-Text dürfen keinen neuen Button erzeugen → Test in Aufgabe 2.
-5. Kein fokussiertes Terminal (Fokus z. B. auf einem Dateien-Pane) → nichts passiert, Zwischenablage unangetastet; Handtest in Aufgabe 3.
+1. Wiederherstellen der Zwischenablage vor dem eigentlichen Einfügen würde den alten Inhalt einfügen → `await cx.sleep(300)` vor dem Wiederherstellen; Handtest in Task 3.
+2. `prompts.md` fehlt oder hat keine `## `-Überschrift → Hinweis in der Leiste statt Fehler → Tests `parsePrompts(null)` / ohne Überschrift in Task 2.
+3. Windows-Zeilenenden (`\r\n`) in `prompts.md` dürfen nicht als `\r` im Prompt landen → Test in Task 2.
+4. `###`-Unterüberschriften im Prompt-Text dürfen keinen neuen Button erzeugen → Test in Task 2.
+5. Kein fokussiertes Terminal (Fokus z. B. auf einem Dateien-Pane) → nichts passiert, Zwischenablage unangetastet; Handtest in Task 3.
 
 ---
 
-### Aufgabe 1: Spike – Gerüst, Link und die Risiken
+### Task 1: Spike – Gerüst, Link und die Risiken
 
-Ziel: klären, ob der Ansatz trägt, bevor Logik gebaut wird. Das Gerüst bleibt, der fest verdrahtete Button fliegt in Aufgabe 3 raus.
+Ziel: klären, ob der Ansatz trägt, bevor Logik gebaut wird. Das Gerüst bleibt, der fest verdrahtete Button fliegt in Task 3 raus.
 
 **Dateien:**
 - Erstellen: `mod.json`, `main.js`, `.gitignore` (`node_modules/`)
@@ -68,7 +68,7 @@ git commit -m "feat: prompt bar skeleton (spike)"
 
 ---
 
-### Aufgabe 2: `prompts.js` – Parser mit Tests
+### Task 2: `prompts.js` – Parser mit Tests
 
 **Dateien:**
 - Erstellen: `prompts.js`, `prompts.test.js`
@@ -121,7 +121,7 @@ git commit -m "feat: parse prompts.md"
 
 ---
 
-### Aufgabe 3: `main.js` – echte Leiste, Beobachtung, Einfügen, README
+### Task 3: `main.js` – echte Leiste, Beobachtung, Einfügen, README
 
 **Dateien:**
 - Ändern: `main.js` (Spike-Button ersetzen)
@@ -129,7 +129,7 @@ git commit -m "feat: parse prompts.md"
 - Erstellen: `README.md` (Deutsch: Zweck in einem Satz, Link-Befehle für Windows und macOS/Linux, Format von `prompts.md`, Grenze: nur Text in der Zwischenablage wird wiederhergestellt, `bun test`)
 
 **Schnittstellen:**
-- Verbraucht: `parsePrompts`, `blockText` aus `prompts.js` (Aufgabe 2).
+- Verbraucht: `parsePrompts`, `blockText` aus `prompts.js` (Task 2).
 - Erzeugt: `PromptBar`-Methoden `reload(): Promise<void>`, `insert(text: string, cx): Promise<void>`.
 
 - [ ] **Schritt 1: `reload()` und Beobachtung umsetzen**
