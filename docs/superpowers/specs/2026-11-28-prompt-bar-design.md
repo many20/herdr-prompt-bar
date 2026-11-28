@@ -1,83 +1,84 @@
-# Prompt Bar for herdr-app – Design
+# Prompt-Leiste für herdr-app – Design
 
-## Intent
+## Absicht
 
-Mario writes their own prompt in an agent terminal (Claude Code etc.) and then appends standard instruction blocks underneath, e.g. the "Enhance this prompt" instructions. Today that means copy-pasting from a file. The Prompt Bar is a button strip at the bottom of the herdr-app window: one click appends a stored block to the current input of the focused agent terminal, **without submitting it**.
+Mario schreibt einen eigenen Prompt in ein Agenten-Terminal (Claude Code usw.) und hängt darunter feste Anweisungsblöcke an, z. B. die „Enhance this prompt"-Anweisung. Bisher heißt das: aus einer Datei kopieren und einfügen. Die Prompt-Leiste ist eine Button-Leiste am unteren Rand des herdr-app-Fensters: Ein Klick hängt einen gespeicherten Block an die aktuelle Eingabe des fokussierten Agenten-Terminals an, **ohne ihn abzuschicken**.
 
-## Goals
+## Ziele
 
-- One button per stored prompt, always visible at the bottom of the herdr-app window.
-- A click inserts the prompt at the cursor of the focused terminal; nothing is submitted.
-- Prompts are plain files, editable without touching code; new files show up without restart.
-- The user's clipboard is unchanged after a click.
+- Ein Button pro gespeichertem Prompt, immer sichtbar am unteren Rand des herdr-app-Fensters.
+- Ein Klick fügt den Prompt an der Cursorposition des fokussierten Terminals ein; nichts wird abgeschickt.
+- Prompts sind einfache Dateien, ohne Code bearbeitbar; neue Dateien erscheinen ohne Neustart.
+- Die Zwischenablage ist nach einem Klick unverändert.
 
-## Non-goals
+## Nicht-Ziele
 
-- Placeholders (`{{TaskTitle}}` …) or any ticket context.
-- Editing prompts in the UI.
-- The Herdr TUI (`herdr` / `config.toml`); this is for herdr-app only.
-- Platforms other than Windows.
+- Platzhalter (`{{TaskTitle}}` …) oder Ticket-Kontext.
+- Prompts in der Oberfläche bearbeiten.
+- Die Herdr-TUI (`herdr` / `config.toml`); nur herdr-app.
+- Andere Plattformen als Windows.
 
-## Anti-goals
+## Anti-Ziele
 
-- A click that submits the prompt (Enter or a newline read as Enter).
-- Text landing in a different terminal than the one the user was typing in.
+- Ein Klick, der den Prompt abschickt (Enter oder ein Zeilenumbruch, der als Enter gilt).
+- Text, der in einem anderen Terminal landet als dem, in dem Mario gerade tippt.
 
-## Approaches considered
+## Betrachtete Ansätze
 
-1. **herdr-app mod with a bottom button bar** – chosen. Buttons sit right under the terminal; no second window, no dependency on the ticket-handler app.
-2. **Command palette entries only** (`"palette"` in `mod.json`) – less code, but palette + typing instead of a click.
-3. **Prompt bar inside the ticket-handler app** via `src/server/herdr.ts` – needs that app's window visible next to Herdr; superseded by 1.
+1. **herdr-app-Mod mit Button-Leiste unten** – gewählt. Buttons direkt unter dem Terminal, kein zweites Fenster, keine Abhängigkeit von der Ticket-Handler-App.
+2. **Nur Einträge in der Befehlspalette** (`"palette"` in `mod.json`) – weniger Code, aber Palette öffnen und tippen statt klicken.
+3. **Prompt-Leiste in der Ticket-Handler-App** über `src/server/herdr.ts` – braucht deren Fenster neben Herdr; durch 1 überholt.
 
 ## Design
 
-### Location
+### Ablageort
 
 - Repo: `C:\Users\MarioAdrian\Documents\GitHub\herdr-prompt-bar`.
-- herdr-app loads mods from `~/.config/herdr-app/mods/<name>/`. Link the repo there as `prompt-bar` with a directory junction:
+- herdr-app lädt Mods aus `~/.config/herdr-app/mods/<name>/`. Das Repo wird dort als `prompt-bar` per Verzeichnis-Junction eingebunden:
   `mklink /J "%USERPROFILE%\.config\herdr-app\mods\prompt-bar" "C:\Users\MarioAdrian\Documents\GitHub\herdr-prompt-bar"`
-  (Builder's call: if herdr-app does not follow junctions, fall back to a symlink or document a copy step.)
+  (Entscheidung des Umsetzers: Folgt herdr-app keiner Junction, auf Symlink ausweichen oder einen Kopierschritt dokumentieren.)
 
-### Files
+### Dateien
 
 ```
 herdr-prompt-bar/
   mod.json        { "place": "bottom", "size": 36 }
-  main.js         the bar view
-  prompts/*.md    one file per button
-  README.md       install (junction) + how to add prompts
+  main.js         die Ansicht der Leiste
+  prompts/*.md    eine Datei pro Button
+  README.md       Installation (Junction) + Prompts hinzufügen
 ```
 
-- Button label = file name without `.md`; buttons sorted alphabetically.
-- `prompts/` is watched with `watchFolder`, so added/removed/renamed files update the bar live. Cancel the watch in `View.close`.
-- Prompts are versioned in the repo (decided).
+- Button-Beschriftung = Dateiname ohne `.md`; Buttons alphabetisch sortiert.
+- `prompts/` wird mit `watchFolder` beobachtet; hinzugefügte, gelöschte oder umbenannte Dateien aktualisieren die Leiste sofort. Die Beobachtung in `View.close` beenden.
+- Prompts werden im Repo mitversioniert (entschieden).
 
-### Click behavior
+### Verhalten beim Klick
 
-1. Target = `focused().terminal`. If null, do nothing.
-2. Save current clipboard text (`exec` PowerShell `Get-Clipboard -Raw`).
-3. Put the prompt into the clipboard (`exec` PowerShell `Set-Clipboard`), prefixed with one blank line so the block sits under the user's text (my call; easy to change).
-4. `run("terminal.paste", { terminal })` – a paste, so newlines don't submit.
-5. Restore the saved clipboard text.
+1. Ziel = `focused().terminal`. Ist es null, passiert nichts.
+2. Aktuellen Text der Zwischenablage sichern (`exec` PowerShell `Get-Clipboard -Raw`).
+3. Prompt in die Zwischenablage legen (`exec` PowerShell `Set-Clipboard`), mit einer Leerzeile davor, damit der Block unter dem eigenen Text steht (mein Vorschlag, leicht änderbar).
+4. `run("terminal.paste", { terminal })` – ein Einfügen, daher schicken Zeilenumbrüche nichts ab.
+5. Gesicherten Text der Zwischenablage zurückschreiben.
 
-Reason for the clipboard detour: neither the mod API nor `hc` has "insert text without Enter" (`hc send` always presses Enter); `terminal.paste` is the only non-submitting insert. Clipboard restore covers text only; an image on the clipboard is lost (`shortcut:` comment in code, acceptable for v1).
+Grund für den Umweg über die Zwischenablage: Weder die Mod-API noch `hc` kann „Text einfügen ohne Enter" (`hc send` drückt immer Enter); `terminal.paste` ist der einzige Weg, der nicht abschickt. Wiederhergestellt wird nur Text; ein Bild in der Zwischenablage geht verloren (`shortcut:`-Kommentar im Code, für v1 akzeptabel).
 
-### Look
+### Aussehen
 
-Theme colors only (per `AGENTS.md`). Compact buttons in one row; overflow behavior is the builder's call (horizontal scroll or wrap).
+Nur Theme-Farben (laut `AGENTS.md`). Kompakte Buttons in einer Reihe; Verhalten bei Überlauf entscheidet der Umsetzer (horizontal scrollen oder umbrechen).
 
-## Risks to check first (spike)
+## Zuerst zu prüfende Risiken (Spike)
 
-- Clicking a button in a non-focusable bottom mod must leave `focused()` on the terminal the user was typing in.
-- `terminal.paste` must insert into Claude Code's input without submitting, including multi-line text.
-- herdr-app loads a mod through a junction.
+- Ein Klick auf einen Button in einem nicht fokussierbaren Mod unten muss `focused()` auf dem Terminal lassen, in dem Mario getippt hat.
+- `terminal.paste` muss in die Eingabe von Claude Code einfügen, ohne abzuschicken, auch bei mehrzeiligem Text.
+- herdr-app lädt einen Mod über eine Junction.
 
-## Verification
+## Prüfung
 
-- `herdr-app check <mod folder>` passes; `herdr-app status` shows no mod errors; `herdr-app shot` looks right.
-- Manual: type text in Claude Code, click a button → block appears below, nothing submitted, clipboard holds its previous text.
+- `herdr-app check <Mod-Ordner>` läuft durch; `herdr-app status` zeigt keine Mod-Fehler; `herdr-app shot` sieht richtig aus.
+- Von Hand: Text in Claude Code tippen, Button klicken → Block erscheint darunter, nichts wird abgeschickt, die Zwischenablage enthält wieder den vorherigen Text.
 
-## Left to the builder
+## Dem Umsetzer überlassen
 
-- Button styling details, overflow handling, error display (e.g. PowerShell failure).
-- Guarding `init()` side effects with `checking()`.
+- Details zum Button-Stil, Überlauf, Fehleranzeige (z. B. wenn PowerShell fehlschlägt).
+- Seiteneffekte in `init()` mit `checking()` absichern.
+- Code und Kommentare auf Englisch.
