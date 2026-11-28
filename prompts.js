@@ -18,3 +18,26 @@ export function parsePrompts(markdown) {
 export function blockText(text) {
   return "\n\n" + text;
 }
+
+/**
+ * Returns insert(text, io): puts the block on the clipboard, pastes it, then restores the clipboard.
+ * One insert at a time, so a double click cannot save the prompt as the "previous" clipboard.
+ * io: { hasTarget(): boolean, read(): string | undefined, write(text), paste(), sleep(ms): Promise }
+ */
+export function createInserter() {
+  let busy = false;
+  return async function insert(text, io) {
+    if (busy || !io.hasTarget()) return;
+    busy = true;
+    const saved = io.read();
+    try {
+      io.write(blockText(text));
+      io.paste();
+      await io.sleep(300); // let the paste read the clipboard before restoring it
+    } finally {
+      // shortcut: restores text only; an image or empty clipboard keeps the prompt, upgrade if that bothers in practice
+      if (saved !== undefined) io.write(saved);
+      busy = false;
+    }
+  };
+}

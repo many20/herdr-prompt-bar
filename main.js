@@ -3,7 +3,7 @@
 import { View, div } from "gpui-kit";
 import { h_flex } from "gpui-base";
 import { appHome, checking, focused, readTextFile, run, theme, watchFolder } from "herdr";
-import { blockText, parsePrompts } from "./prompts.js";
+import { createInserter, parsePrompts } from "./prompts.js";
 
 const DIR = appHome() + "/mods/prompt-bar";
 const FILE = DIR + "/prompts.md";
@@ -11,6 +11,7 @@ const FILE = DIR + "/prompts.md";
 export default class PromptBar extends View {
   init(_props, cx) {
     this.items = [];
+    this.insert = createInserter();
     cx.spawn(async (cx) => {
       await this.reload();
       cx.notify();
@@ -35,14 +36,15 @@ export default class PromptBar extends View {
   }
 
   // terminal.paste is the only non-submitting insert, so the prompt goes through the clipboard.
-  async insert(text, cx) {
-    if (!focused()?.terminal) return;
-    const saved = cx.read_from_clipboard();
-    cx.write_to_clipboard(blockText(text));
-    run("terminal.paste");
-    await cx.sleep(300); // let the paste read the clipboard before restoring it
-    // shortcut: restores text only; an image or empty clipboard keeps the prompt, upgrade if that bothers in practice
-    if (saved !== undefined) cx.write_to_clipboard(saved);
+  // Agents only: a plain shell without bracketed paste would run each pasted line.
+  io(cx) {
+    return {
+      hasTarget: () => Boolean(focused()?.agent),
+      read: () => cx.read_from_clipboard(),
+      write: (text) => cx.write_to_clipboard(text),
+      paste: () => run("terminal.paste"),
+      sleep: (ms) => cx.sleep(ms),
+    };
   }
 
   button(t, id, label, onClick) {
@@ -75,7 +77,7 @@ export default class PromptBar extends View {
     if (!this.items.length) return bar.child(div().text_color(t.dim).child("No prompts in prompts.md"));
     return bar.children(
       this.items.map((item, i) =>
-        this.button(t, `prompt-${i}`, item.label, (_, cx) => cx.spawn((cx) => this.insert(item.text, cx))),
+        this.button(t, `prompt-${i}`, item.label, (_, cx) => cx.spawn((cx) => this.insert(item.text, this.io(cx)))),
       ),
     );
   }
