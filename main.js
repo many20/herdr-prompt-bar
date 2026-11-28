@@ -1,9 +1,16 @@
-// Prompt bar: buttons that paste stored prompts into the focused terminal without submitting.
+// Prompt bar: buttons that paste stored prompts into the focused terminal without submitting,
+// or run `{run}` prompts there (text plus Enter).
 
 import { View, div } from "gpui-kit";
 import { h_flex } from "gpui-base";
-import { agents, appHome, checking, focused, readTextFile, run, theme, watchFolder } from "herdr";
-import { createInserter, parsePrompts } from "./prompts.js";
+import { agents, appHome, checking, focused, hc, notify, readTextFile, run, theme, watchFolder } from "herdr";
+import { createInserter, parsePrompts, runPrompt } from "./prompts.js";
+
+const RUN_IO = {
+  terminal: () => focused()?.terminal ?? null,
+  send: (terminal, text) => hc(["send", terminal, text]),
+  notify: (message) => notify({ title: "Prompt bar", body: message, level: "error" }),
+};
 
 const DIR = appHome() + "/mods/prompt-bar";
 const FILE = DIR + "/prompts.md";
@@ -78,7 +85,9 @@ export default class PromptBar extends View {
     if (!this.items.length) return bar.child(div().text_color(t.dim).child("No prompts in prompts.md"));
     return bar.children(
       this.items.map((item, i) =>
-        this.button(t, `prompt-${i}`, item.label, (_, cx) => cx.spawn((cx) => this.insert(item.text, this.io(cx)))),
+        item.run
+          ? this.button(t, `prompt-${i}`, "▶ " + item.label, (_, cx) => cx.spawn(() => runPrompt(item.text, RUN_IO)))
+          : this.button(t, `prompt-${i}`, item.label, (_, cx) => cx.spawn((cx) => this.insert(item.text, this.io(cx)))),
       ),
     );
   }

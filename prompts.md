@@ -13,3 +13,7 @@ Jede Überschrift `## Name` wird ein Button. Text davor wird ignoriert.
 ### Output Format:
 Return ONLY the enhanced prompt text, ready to be sent to the coding assistant.
 Do not include explanations or meta-commentary around the prompt.
+
+## git status {run}
+
+git status

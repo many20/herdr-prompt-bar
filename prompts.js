@@ -1,17 +1,34 @@
 // Pure helpers for the prompt bar; no "herdr" import so they run under `bun test`.
 
-/** Splits prompts.md into prompts: each `## Name` line starts one, text before the first is ignored. */
+/**
+ * Splits prompts.md into prompts: each `## Name` line starts one, text before the first is ignored.
+ * A heading ending in ` {run}` marks a prompt that is executed instead of pasted.
+ */
 export function parsePrompts(markdown) {
   const prompts = [];
   let current = null;
   for (const line of (markdown ?? "").split(/\r?\n/)) {
     const heading = /^## (.+)$/.exec(line);
-    if (heading) prompts.push((current = { label: heading[1].trim(), lines: [] }));
-    else current?.lines.push(line);
+    if (heading) {
+      const title = heading[1].trim();
+      const run = / \{run\}$/.test(title);
+      prompts.push((current = { label: run ? title.slice(0, -" {run}".length).trim() : title, run, lines: [] }));
+    } else current?.lines.push(line);
   }
   return prompts
-    .map(({ label, lines }) => ({ label, text: lines.join("\n").trim() }))
+    .map(({ label, run, lines }) => ({ label, text: lines.join("\n").trim(), run }))
     .filter((p) => p.text);
+}
+
+/**
+ * Sends text plus Enter to the focused terminal (agent or shell) and reports a failed send.
+ * io: { terminal(): string | null, send(terminal, text): Promise<{ code, stdout, stderr }>, notify(message) }
+ */
+export async function runPrompt(text, io) {
+  const terminal = io.terminal();
+  if (!terminal) return;
+  const result = await io.send(terminal, text);
+  if (result.code !== 0) io.notify(result.stderr || result.stdout);
 }
 
 /** The pasted text: a blank line first so the block sits under what the user typed. */

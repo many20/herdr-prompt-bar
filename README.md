@@ -18,12 +18,14 @@ Alle Prompts stehen in `prompts.md`:
 - Jede Überschrift `## Name` beginnt einen Prompt; `Name` ist die Button-Beschriftung.
 - Der Text bis zur nächsten `## `-Überschrift ist der Prompt (`###` darin ist erlaubt).
 - Text vor der ersten Überschrift wird ignoriert.
+- Endet die Überschrift auf ` {run}` (z. B. `## Branch aufräumen {run}`), wird der Prompt ausgeführt statt eingefügt; der Button zeigt `▶` davor.
 - Reihenfolge der Buttons = Reihenfolge in der Datei. Änderungen im Repo machen und wieder kopieren; die Leiste aktualisiert sich ohne Neustart. Direkte Änderungen in der Kopie gehen beim nächsten Kopieren verloren.
 
 ## Verhalten
 
-Ein Klick legt den Prompt mit einer Leerzeile davor in die Zwischenablage, fügt ihn per `terminal.paste` ein und stellt danach den vorherigen Inhalt der Zwischenablage wieder her. Nur Text wird wiederhergestellt; lag ein Bild oder nichts darin, bleibt der Prompt in der Zwischenablage.
+- **Normaler Prompt:** Nur wenn ein Agent fokussiert ist. Ein Klick legt den Prompt mit einer Leerzeile davor in die Zwischenablage, fügt ihn per `terminal.paste` ein (ohne Abschicken) und stellt danach den vorherigen Inhalt der Zwischenablage wieder her. Nur Text wird wiederhergestellt; lag ein Bild oder nichts darin, bleibt der Prompt in der Zwischenablage. In normalen Shells passiert nichts, weil sie jede eingefügte Zeile ausführen würden.
+- **`{run}`-Prompt:** Schickt den Text mit Enter an das fokussierte Terminal (`hc send`): in einer Shell läuft das Skript, in einem Agenten wird der Prompt abgeschickt. Steht dort noch ein unfertiger Entwurf, wartet Herdr bis zu 60 s. Fehler erscheinen als Benachrichtigung.
 
 ## Entwicklung
 
-`bun test` testet den Parser in `prompts.js`.
+`bun test` testet `prompts.js` (Parser, Einfügen, Ausführen).
