@@ -34,10 +34,8 @@ Mario schreibt einen eigenen Prompt in ein Agenten-Terminal (Claude Code usw.) u
 ### Ablageort
 
 - Repo: `C:\Users\MarioAdrian\Documents\GitHub\herdr-prompt-bar`.
-- herdr-app lädt Mods aus `~/.config/herdr-app/mods/<name>/`. Das Repo wird dort als `prompt-bar` verlinkt:
-  - Windows: `mklink /J "%USERPROFILE%\.config\herdr-app\mods\prompt-bar" "<Repo>"`
-  - macOS/Linux: `ln -s "<Repo>" ~/.config/herdr-app/mods/prompt-bar`
-  (Entscheidung des Umsetzers: Folgt herdr-app keinem Link, einen Kopierschritt dokumentieren.)
+- herdr-app lädt Mods aus `~/.config/herdr-app/mods/<name>/`. Installation = Kopie von `mod.json`, `main.js`, `prompts.js`, `prompts.md` nach `mods/prompt-bar/`, wie bei allen herdr-app-Mods. Links (Junction/Symlink) lädt herdr-app zwar, bemerkt dort aber keine Änderungen (im Spike festgestellt).
+- Prompts werden im Repo bearbeitet und mitkopiert; Änderungen direkt in der Kopie gehen beim nächsten Kopieren verloren.
 
 ### Dateien
 
@@ -78,7 +76,6 @@ Nur Theme-Farben (laut `AGENTS.md`). Kompakte Buttons in einer Reihe; Verhalten 
 - Ein Klick auf einen Button in einem nicht fokussierbaren Mod unten muss `focused()` auf dem Terminal lassen, in dem Mario getippt hat.
 - `terminal.paste` muss in die Eingabe von Claude Code einfügen, ohne abzuschicken, auch bei mehrzeiligem Text.
 - `cx.write_to_clipboard` ist im Klick-Handler verfügbar und `terminal.paste` sieht den neuen Inhalt.
-- herdr-app lädt einen Mod über einen Link (Junction/Symlink).
 
 ## Prüfung
 

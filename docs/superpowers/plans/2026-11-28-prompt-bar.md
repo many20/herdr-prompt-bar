@@ -28,7 +28,7 @@
 2. `prompts.md` fehlt oder hat keine `## `-Überschrift → Hinweis in der Leiste statt Fehler → Tests `parsePrompts(null)` / ohne Überschrift in Task 2.
 3. Windows-Zeilenenden (`\r\n`) in `prompts.md` dürfen nicht als `\r` im Prompt landen → Test in Task 2.
 4. `###`-Unterüberschriften im Prompt-Text dürfen keinen neuen Button erzeugen → Test in Task 2.
-5. Kein fokussiertes Terminal (Fokus z. B. auf einem Dateien-Pane) → nichts passiert, Zwischenablage unangetastet; Handtest in Task 3.
+5. Fokus auf einem Nicht-Terminal-Panel (z. B. Files) → Einfügen ins zuletzt benutzte Terminal (Herdr hält dort den Fokus); Handtest in Task 3.
 
 ---
 
@@ -152,7 +152,7 @@ Run: `bun test` → alle grün. `herdr-app check "%USERPROFILE%\.config\herdr-ap
 
 1. „ALT" in die Zwischenablage kopieren. In Claude Code „Mein Prompt" tippen, „Enhance prompt" klicken → Block erscheint unter einer Leerzeile, nichts abgeschickt. Strg+V woanders → „ALT".
 2. In `prompts.md` `## Umlaute` mit „Prüfe ä ö ü ß 🚀" ergänzen und speichern → Button erscheint ohne Neustart; Klick fügt den Text unverändert ein.
-3. Fokus auf ein Nicht-Terminal-Pane, Klick → nichts passiert.
+3. Fokus auf ein Nicht-Terminal-Panel (z. B. Files), Klick → Text landet im zuletzt benutzten Terminal.
 4. Testeintrag aus 2 löschen → Button verschwindet.
 
 - [ ] **Schritt 6: Commit**
