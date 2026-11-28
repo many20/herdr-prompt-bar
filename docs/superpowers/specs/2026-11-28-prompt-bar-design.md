@@ -20,7 +20,7 @@ Mario schreibt einen eigenen Prompt in ein Agenten-Terminal (Claude Code usw.) u
 
 ## Anti-Ziele
 
-- Ein Klick, der den Prompt abschickt (Enter oder ein Zeilenumbruch, der als Enter gilt).
+- Ein Klick auf einen Prompt ohne `{run}`, der den Prompt abschickt oder ausführt (Enter oder ein Zeilenumbruch, der als Enter gilt).
 - Text, der in einem anderen Terminal landet als dem, in dem Mario gerade tippt.
 
 ## Betrachtete Ansätze
@@ -59,13 +59,25 @@ herdr-prompt-bar/
 
 ### Verhalten beim Klick
 
-1. Ziel = `focused().terminal`. Ist es null, passiert nichts.
+1. Ziel = `focused().terminal`, und nur wenn es ein Agent ist (`agents()` enthält es; Agenten melden einen Status, Shells nicht). Sonst passiert nichts: Shells ohne Bracketed Paste würden jede eingefügte Zeile ausführen (im Test mit pwsh passiert). Läuft schon ein Einfügen, wird der Klick ignoriert.
 2. Aktuellen Text der Zwischenablage sichern: `cx.read_from_clipboard()` (GPUI, plattformübergreifend).
 3. Prompt in die Zwischenablage legen: `cx.write_to_clipboard("\n\n" + prompt)` – die Leerzeile davor setzt den Block unter den eigenen Text (mein Vorschlag, leicht änderbar).
 4. `run("terminal.paste")` – fügt ins fokussierte Terminal ein; ein Einfügen schickt bei Zeilenumbrüchen nichts ab.
 5. Kurz warten, dann den gesicherten Text zurückschreiben.
 
 Grund für den Umweg über die Zwischenablage: Weder die Mod-API noch `hc` kann „Text einfügen ohne Enter" (`hc send` drückt immer Enter); `terminal.paste` ist der einzige Weg, der nicht abschickt. Wiederhergestellt wird nur Text; lag ein Bild oder nichts in der Zwischenablage, bleibt der Prompt darin (`shortcut:`-Kommentar im Code, für v1 akzeptabel).
+
+### Modus pro Prompt: `{run}` (Ergänzung 2026-11-28)
+
+Absicht: Manche Einträge sind Shell-Skripte oder Prompts, die sofort losgehen sollen.
+
+- Endet eine Überschrift auf ` {run}` (z. B. `## Branch aufräumen {run}`), ist der Prompt ein Ausführ-Prompt; die Beschriftung ist die Überschrift ohne ` {run}`. Andere `{…}` bleiben Teil der Beschriftung.
+- Klick auf einen Ausführ-Prompt: Ziel = `focused().terminal` (Agent **oder** Shell); null → nichts. Text ohne vorangestellte Leerzeile mit `hc(["send", terminal, text])` senden: einfügen + Enter, über die eingebaute Mod-API, keine Abhängigkeit. In einer Shell läuft das Skript (mehrzeilig Zeile für Zeile), in einem Agenten wird der Prompt abgeschickt. Ausgabe im fokussierten Terminal (entschieden).
+- Die Zwischenablage bleibt unberührt.
+- `hc send` wartet, solange im Ziel-Terminal ein unfertiger Entwurf steht (`draft_wait`, Standard 60 s), und sendet danach. Das ist Herdr-Verhalten und wird hingenommen.
+- Schlägt `hc send` fehl (Exit-Code ≠ 0), zeigt `notify` die Fehlermeldung.
+- Ausführ-Buttons tragen ein `▶ ` vor der Beschriftung, damit klar ist, dass ein Klick etwas ausführt (mein Vorschlag).
+- Prompts ohne Markierung verhalten sich wie bisher (nur Agenten, einfügen ohne Abschicken). Ein Modus „in die Shell einfügen ohne Ausführen" entfällt: Shells können mehrzeiligen Text nicht zuverlässig annehmen, ohne ihn auszuführen.
 
 ### Aussehen
 
