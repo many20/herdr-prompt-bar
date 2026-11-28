@@ -1,14 +1,14 @@
 // Pure helpers for the prompt bar; no "herdr" import so they run under `bun test`.
 
 /**
- * Splits prompts.md into prompts: each `## Name` line starts one, text before the first is ignored.
+ * Splits prompts.md into prompts: each `# Name` line starts one (`##` and deeper stay prompt text), text before the first is ignored.
  * A heading ending in ` {run}` marks a prompt that is executed instead of pasted.
  */
 export function parsePrompts(markdown) {
   const prompts = [];
   let current = null;
   for (const line of (markdown ?? "").split(/\r?\n/)) {
-    const heading = /^## (.+)$/.exec(line);
+    const heading = /^# (.+)$/.exec(line);
     if (heading) {
       const title = heading[1].trim();
       const run = / \{run\}$/.test(title);

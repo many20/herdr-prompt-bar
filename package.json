@@ -1,0 +1,8 @@
+{
+  "name": "herdr-prompt-bar",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "update-mod": "bun scripts/update-mod.js"
+  }
+}

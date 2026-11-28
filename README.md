@@ -4,7 +4,7 @@ Ein Mod für herdr-app: eine Button-Leiste am unteren Fensterrand, deren Buttons
 
 ## Installation
 
-Die Mod-Dateien nach `~/.config/herdr-app/mods/prompt-bar/` kopieren (wie alle herdr-app-Mods; Links lädt Herdr nicht nach):
+Die Mod-Dateien nach `~/.config/herdr-app/mods/prompt-bar/` kopieren (wie alle herdr-app-Mods; Links lädt Herdr nicht nach). Am einfachsten mit `bun run update-mod`, oder von Hand:
 
 - Windows (PowerShell): `New-Item -ItemType Directory -Force "$HOME\.config\herdr-app\mods\prompt-bar"; Copy-Item mod.json, main.js, prompts.js, prompts.md "$HOME\.config\herdr-app\mods\prompt-bar\"`
 - macOS/Linux: `mkdir -p ~/.config/herdr-app/mods/prompt-bar && cp mod.json main.js prompts.js prompts.md ~/.config/herdr-app/mods/prompt-bar/`
@@ -15,10 +15,10 @@ Danach prüfen: `herdr-app check ~/.config/herdr-app/mods/prompt-bar`. Nach jede
 
 Alle Prompts stehen in `prompts.md`:
 
-- Jede Überschrift `## Name` beginnt einen Prompt; `Name` ist die Button-Beschriftung.
-- Der Text bis zur nächsten `## `-Überschrift ist der Prompt (`###` darin ist erlaubt).
+- Jede Überschrift `# Name` beginnt einen Prompt; `Name` ist die Button-Beschriftung.
+- Der Text bis zur nächsten `# `-Überschrift ist der Prompt (`##`/`###` darin sind erlaubt).
 - Text vor der ersten Überschrift wird ignoriert.
-- Endet die Überschrift auf ` {run}` (z. B. `## Branch aufräumen {run}`), wird der Prompt ausgeführt statt eingefügt; der Button zeigt `▶` davor.
+- Endet die Überschrift auf ` {run}` (z. B. `# Branch aufräumen {run}`), wird der Prompt ausgeführt statt eingefügt; der Button zeigt `▶` davor.
 - Reihenfolge der Buttons = Reihenfolge in der Datei. Änderungen im Repo machen und wieder kopieren; die Leiste aktualisiert sich ohne Neustart. Direkte Änderungen in der Kopie gehen beim nächsten Kopieren verloren.
 
 ## Verhalten

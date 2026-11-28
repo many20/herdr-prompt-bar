@@ -1,19 +1,45 @@
-Jede Überschrift `## Name` wird ein Button. Text davor wird ignoriert.
+Jede Überschrift `# Name` wird ein Button. Text davor wird ignoriert.
 
-## Enhance prompt
+# Prompt verbessern
 
-### Instructions:
-1. Expand vague requests into specific, actionable instructions
-2. Add relevant context from the task and the changed file names
-3. Clarify ambiguous terms or requirements
-4. Structure the prompt clearly with numbered steps if appropriate
-5. Keep the original intent - don't change what the user wants to do
-6. Be concise - don't add unnecessary verbosity
+Verbessere diesen Benutzer-Prompt, damit er für einen Coding-Assistenten klarer und besser umsetzbar ist.
 
-### Output Format:
-Return ONLY the enhanced prompt text, ready to be sent to the coding assistant.
-Do not include explanations or meta-commentary around the prompt.
+Anweisungen:
 
-## git status {run}
+1. Erweitere vage Anfragen zu konkreten, umsetzbaren Anweisungen
+2. Ergänze relevanten Kontext aus der Aufgabe und den Namen der geänderten Dateien
+3. Kläre mehrdeutige Begriffe oder Anforderungen
+4. Gliedere den Prompt übersichtlich, wo es passt mit nummerierten Schritten
+5. Behalte die ursprüngliche Absicht bei – ändere nicht, was der Benutzer erreichen will
+6. Fasse dich kurz – keine unnötige Ausführlichkeit
+
+Ausgabeformat:
+
+Gib NUR den verbesserten Prompt-Text zurück, fertig zum Senden an den Coding-Assistenten.
+Füge keine Erklärungen oder Meta-Kommentare um den Prompt herum hinzu.
+Ändere noch nichts.
+
+# brainstorming {run}
+
+brainstorming
+Ändere noch nichts.
+
+# spec {run}
+
+erstelle die spec
+
+# plan {run}
+
+erstelle einen plan
+
+# native
+
+native umsetzten, go
+
+# deutsch
+
+Code und Kommentare auf englisch. chat, spec und plan auf deutsch.
+
+# git status {run}
 
 git status

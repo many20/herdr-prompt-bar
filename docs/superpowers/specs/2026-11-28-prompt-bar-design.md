@@ -50,9 +50,9 @@ herdr-prompt-bar/
 
 ### Format von `prompts.md`
 
-- Jede Überschrift `## <Name>` beginnt einen Prompt; `<Name>` ist die Button-Beschriftung.
-- Der Text bis zur nächsten `## `-Überschrift (bzw. Dateiende) ist der Prompt, ohne führende/abschließende Leerzeilen.
-- Text vor der ersten `## `-Überschrift wird ignoriert (Platz für Hinweise).
+- Jede Überschrift `# <Name>` beginnt einen Prompt; `<Name>` ist die Button-Beschriftung.
+- Der Text bis zur nächsten `# `-Überschrift (bzw. Dateiende; `##` und tiefer bleiben Prompt-Text) ist der Prompt, ohne führende/abschließende Leerzeilen.
+- Text vor der ersten `# `-Überschrift wird ignoriert (Platz für Hinweise).
 - Reihenfolge der Buttons = Reihenfolge in der Datei.
 - Gelesen mit `readTextFile`; Änderungen über `watchFolder` auf den Mod-Ordner, danach neu lesen. Die Beobachtung in `View.close` beenden.
 - Prompts werden im Repo mitversioniert (entschieden).
@@ -71,7 +71,7 @@ Grund für den Umweg über die Zwischenablage: Weder die Mod-API noch `hc` kann 
 
 Absicht: Manche Einträge sind Shell-Skripte oder Prompts, die sofort losgehen sollen.
 
-- Endet eine Überschrift auf ` {run}` (z. B. `## Branch aufräumen {run}`), ist der Prompt ein Ausführ-Prompt; die Beschriftung ist die Überschrift ohne ` {run}`. Andere `{…}` bleiben Teil der Beschriftung.
+- Endet eine Überschrift auf ` {run}` (z. B. `# Branch aufräumen {run}`), ist der Prompt ein Ausführ-Prompt; die Beschriftung ist die Überschrift ohne ` {run}`. Andere `{…}` bleiben Teil der Beschriftung.
 - Klick auf einen Ausführ-Prompt: Ziel = `focused().terminal` (Agent **oder** Shell); null → nichts. Text ohne vorangestellte Leerzeile mit `hc(["send", terminal, text])` senden: einfügen + Enter, über die eingebaute Mod-API, keine Abhängigkeit. In einer Shell läuft das Skript (mehrzeilig Zeile für Zeile), in einem Agenten wird der Prompt abgeschickt. Ausgabe im fokussierten Terminal (entschieden).
 - Die Zwischenablage bleibt unberührt.
 - `hc send` wartet, solange im Ziel-Terminal ein unfertiger Entwurf steht (`draft_wait`, Standard 60 s), und sendet danach. Das ist Herdr-Verhalten und wird hingenommen.
