@@ -19,16 +19,15 @@ Gib NUR den verbesserten Prompt-Text zurück, fertig zum Senden an den Coding-As
 Füge keine Erklärungen oder Meta-Kommentare um den Prompt herum hinzu.
 Ändere noch nichts.
 
-# brainstorming {run}
+# brainstorming
 
-brainstorming
-Ändere noch nichts.
+brainstorming. Ändere noch nichts.
 
-# spec {run}
+# spec
 
 erstelle die spec
 
-# plan {run}
+# plan
 
 erstelle einen plan
 
