@@ -42,3 +42,27 @@ Code und Kommentare auf englisch. chat, spec und plan auf deutsch.
 # git status {run}
 
 git status
+
+# herdr job
+
+Starte für die oben genannte TODO-ID eine Brainstorming-Sitzung:
+
+1. Suche in TODO.md im Repo-Root den Eintrag "- [ ] <ID> ..." und nimm ihn
+   mit allen eingerückten Unterpunkten wörtlich. Gibt es die ID nicht oder ist
+   sie schon abgehakt, brich ab und sag es mir.
+2. Starte mit hc eine neue Claude-Sitzung im Repo-Root:
+   hc run --bg --name <id-kleingeschrieben> --cwd "<Repo-Root>" --outlive-parent claude
+3. Schicke ihr mit hc send diesen Prompt, wobei <EINTRAG> der kopierte Eintrag ist:
+
+   /brainstorming
+
+   Aufgabe aus TODO.md (<ID>):
+
+   <EINTRAG>
+
+   Arbeite diesen Punkt im Brainstorming mit mir aus und schreib am Ende
+   die Spec. Noch keinen Code schreiben. Wenn die Spec steht, ergänze den
+   Eintrag in TODO.md um " - Spec: <Pfad>" und ändere sonst nichts an der Datei.
+
+4. Prüfe mit hc read, ob der Prompt angekommen ist und die Sitzung arbeitet.
+   Antworte mir dann nur mit dem Sitzungsnamen und "hc attach <name>".
