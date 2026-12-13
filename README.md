@@ -4,16 +4,16 @@ Ein Mod für herdr-app: eine Button-Leiste am unteren Fensterrand, deren Buttons
 
 ## Installation
 
-Die Mod-Dateien nach `~/.config/herdr-app/mods/prompt-bar/` kopieren (wie alle herdr-app-Mods; Links lädt Herdr nicht nach). Am einfachsten mit `bun run update-mod`, oder von Hand:
+Den Inhalt von `mods/prompt-bar/` nach `~/.config/herdr-app/mods/prompt-bar/` kopieren (wie alle herdr-app-Mods; Links lädt Herdr nicht nach). Am einfachsten mit `bun run update-mod`, oder von Hand:
 
-- Windows (PowerShell): `New-Item -ItemType Directory -Force "$HOME\.config\herdr-app\mods\prompt-bar"; Copy-Item mod.json, main.js, prompts.js, prompts.md "$HOME\.config\herdr-app\mods\prompt-bar\"`
-- macOS/Linux: `mkdir -p ~/.config/herdr-app/mods/prompt-bar && cp mod.json main.js prompts.js prompts.md ~/.config/herdr-app/mods/prompt-bar/`
+- Windows (PowerShell): `New-Item -ItemType Directory -Force "$HOME\.config\herdr-app\mods\prompt-bar"; Get-ChildItem -LiteralPath .\mods\prompt-bar -Force | Copy-Item -Destination "$HOME\.config\herdr-app\mods\prompt-bar\" -Recurse -Force`
+- macOS/Linux: `mkdir -p ~/.config/herdr-app/mods/prompt-bar && cp -R mods/prompt-bar/. ~/.config/herdr-app/mods/prompt-bar/`
 
 Danach prüfen: `herdr-app check ~/.config/herdr-app/mods/prompt-bar`. Nach jeder Änderung im Repo erneut kopieren; Herdr lädt den Mod dann selbst neu.
 
 ## Prompts
 
-Alle Prompts stehen in `prompts.md`:
+Alle Prompts stehen in `mods/prompt-bar/prompts.md`:
 
 - Jede Überschrift `# Name` beginnt einen Prompt; `Name` ist die Button-Beschriftung.
 - Der Text bis zur nächsten `# `-Überschrift ist der Prompt (`##`/`###` darin sind erlaubt).
@@ -28,4 +28,6 @@ Alle Prompts stehen in `prompts.md`:
 
 ## Entwicklung
 
-`bun test` testet `prompts.js` (Parser, Einfügen, Ausführen).
+Alle Dateien, die Herdr für den Mod benötigt, liegen zusammen in `mods/prompt-bar/`: `main.js`, `prompts.js`, `mod.json` und `prompts.md`. Der Ordner wird vollständig nach Herdr kopiert. Die Tests liegen in `tests/`, das Kopierskript in `scripts/` und die Layouts in `layouts/`.
+
+`bun test` führt die Tests aus `tests/` für `mods/prompt-bar/prompts.js` aus (Parser, Einfügen, Ausführen).

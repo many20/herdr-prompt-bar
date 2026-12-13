@@ -1,5 +1,5 @@
 import { test, expect } from "bun:test";
-import { parsePrompts, blockText, createInserter, createRunner, focusTarget } from "./prompts.js";
+import { parsePrompts, blockText, createInserter, createRunner, focusTarget } from "../mods/prompt-bar/prompts.js";
 
 test("parses headings in file order and ignores preamble", () =>
   expect(parsePrompts("Notes\n# Enhance\nDo A\n\n# Review\nDo B\n")).toEqual([
