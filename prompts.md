@@ -66,3 +66,21 @@ Starte für die oben genannte TODO-ID eine Brainstorming-Sitzung:
 
 4. Prüfe mit hc read, ob der Prompt angekommen ist und die Sitzung arbeitet.
    Antworte mir dann nur mit dem Sitzungsnamen und "hc attach <name>".
+
+
+# handover
+
+Erstelle eine Übergabe für einen neuen Chat, damit ich dort nahtlos weiterarbeiten kann. Halte fest:
+- Ziel und aktueller Stand
+- Anforderungen und Einschränkungen
+- Getroffene Entscheidungen mit Begründung
+- Bereits erledigte Arbeiten und relevante Ergebnisse
+- Offene Fragen, bekannte Probleme und nächste Schritte
+- Wichtige Dateien, Links und technische Details
+Verwende den gesamten bisherigen Verlauf. Kennzeichne Unsicherheiten und überholte Ansätze. Formuliere die Übergabe so, dass der neue Chat ohne den ursprünglichen Verlauf weiterarbeiten kann. Füge am Ende einen konkreten Arbeitsauftrag für den nächsten Schritt hinzu.
+
+# migrate to bun 
+
+hi ich möchte diesen Dienst umbauen. es soll bun anstelle von nodejs verwendet werden.
+hono mit zod openapi, pnpm, oxfmt, oxlint welche abhängigkeiten könnte man updaten oder entfernen oder
+ersetzten? siehst du noch etwas was man mordernisieren könnte?
