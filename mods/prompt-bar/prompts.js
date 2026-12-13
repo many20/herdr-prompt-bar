@@ -45,26 +45,6 @@ export function normalizeCatalog(value) {
   return result;
 }
 
-/**
- * Splits prompts.md into prompts: each `# Name` line starts one (`##` and deeper stay prompt text), text before the first is ignored.
- * A heading ending in ` {run}` marks a prompt that is executed instead of pasted.
- */
-export function parsePrompts(markdown) {
-  const prompts = [];
-  let current = null;
-  for (const line of (markdown ?? "").split(/\r?\n/)) {
-    const heading = /^# (.+)$/.exec(line);
-    if (heading) {
-      const title = heading[1].trim();
-      const run = / \{run\}$/.test(title);
-      prompts.push((current = { label: run ? title.slice(0, -" {run}".length).trim() : title, run, lines: [] }));
-    } else current?.lines.push(line);
-  }
-  return prompts
-    .map(({ label, run, lines }) => ({ label, text: lines.join("\n").trim(), run }))
-    .filter((p) => p.text);
-}
-
 /** The terminal that receives terminal commands: a terminal.show replacement wins over the pane's own. */
 export function focusTarget(focus) {
   return focus?.shown ?? focus?.terminal ?? null;

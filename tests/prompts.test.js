@@ -1,25 +1,5 @@
 import { test, expect } from "bun:test";
-import { parsePrompts, normalizeCatalog, blockText, createInserter, createRunner, focusTarget } from "../mods/prompt-bar/prompts.js";
-
-test("parses headings in file order and ignores preamble", () =>
-  expect(parsePrompts("Notes\n# Enhance\nDo A\n\n# Review\nDo B\n")).toEqual([
-    { label: "Enhance", text: "Do A", run: false },
-    { label: "Review", text: "Do B", run: false },
-  ]));
-test("keeps ## subheadings inside the prompt", () =>
-  expect(parsePrompts("# X\n## Steps\n### Sub\n1. a")).toEqual([{ label: "X", text: "## Steps\n### Sub\n1. a", run: false }]));
-test("{run} suffix marks a run prompt and is stripped from the label", () =>
-  expect(parsePrompts("# Branch cleanup {run}\ngit fetch --prune")).toEqual([
-    { label: "Branch cleanup", text: "git fetch --prune", run: true },
-  ]));
-test("other braces stay in the label", () =>
-  expect(parsePrompts("# Use {x}\ny")).toEqual([{ label: "Use {x}", text: "y", run: false }]));
-test("normalizes CRLF", () => expect(parsePrompts("# X\r\nline 1\r\nline 2\r\n")[0].text).toBe("line 1\nline 2"));
-test("missing file or no headings gives no prompts", () => {
-  expect(parsePrompts(null)).toEqual([]);
-  expect(parsePrompts("just text")).toEqual([]);
-});
-test("drops empty prompts", () => expect(parsePrompts("# Empty\n\n# Full\nx")).toEqual([{ label: "Full", text: "x", run: false }]));
+import { normalizeCatalog, blockText, createInserter, createRunner, focusTarget } from "../mods/prompt-bar/prompts.js";
 
 function catalogFixture() {
   return { groups: [{ id: "general", label: "General", prompts: [{ id: "a", label: "A", action: "paste", text: "Text" }] }] };
