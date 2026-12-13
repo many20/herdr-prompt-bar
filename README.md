@@ -10,7 +10,7 @@ Herdr Desktop einmal starten und Bun installieren. Dann aus dem Repo-Root ausfü
 bun run update-mod
 ```
 
-Das Skript prüft den JavaScript-Katalog in einem frischen Bun-Prozess, bevor es den Inhalt von `mods/prompt-bar/` nach `~/.config/herdr-app/mods/prompt-bar/` kopiert. Bei Syntax-, Import- oder Datenfehlern endet es mit Fehlercode und verändert die installierten Dateien nicht. Die Dateikopie selbst ist kein atomarer Austausch.
+Das Skript prüft die tatsächlich vorhandene `prompt-data.js`, ihren ES-Modul-Default-Export und den Katalog in einem frischen Bun-Prozess, bevor es den Inhalt von `mods/prompt-bar/` nach `~/.config/herdr-app/mods/prompt-bar/` kopiert. Bei Syntax-, Import- oder Datenfehlern endet es mit Fehlercode und verändert die installierten Dateien nicht. Eine TypeScript-Nachbardatei oder ein CommonJS-Export wird nicht als Ersatz akzeptiert. Unbekannte Kommandozeilenargumente führen zu einem Fehler statt einer Installation. Die Dateikopie selbst ist kein atomarer Austausch.
 
 Danach mit `herdr-app check <herdr-home>/mods/prompt-bar` und `herdr-app status` prüfen. Das Layout muss den Mod einbinden; unser [Estro-Layout](layouts/estro.json) enthält den Block bereits. Die vollständige Installation einschließlich der Better-Mods und manueller Übertragung in ein abweichendes `HERDR_APP_HOME` steht in [MODS.md](MODS.md). Das Kopierskript verwendet derzeit den Standardpfad.
 

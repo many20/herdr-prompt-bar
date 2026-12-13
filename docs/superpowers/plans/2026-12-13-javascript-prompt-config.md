@@ -140,7 +140,7 @@ Der Plan wurde gegen die Spec und die aktuellen Dateipfade geprüft. Die Schritt
 ## Umsetzungsergebnis am 13.12.2026
 
 - Implementiert auf `javascript-prompt-config`; zehn Texte bytegenau gegen die vor der Migration erfasste Parser-Ausgabe geprüft.
-- `bun test`: 60 Tests erfolgreich. `bun run check:prompts`: erfolgreich. TypeScript 7.0.2 ist ausschließlich Entwicklungsabhängigkeit.
+- `bun test`: 66 Tests erfolgreich. `bun run check:prompts`: erfolgreich. TypeScript 7.0.2 ist ausschließlich Entwicklungsabhängigkeit.
 - Herdr-Mod-Check und Laufzeitstatus erfolgreich; Estro bleibt aktiv. Nachladen einer geänderten Beschriftung sowie der Leerzustand des tatsächlichen Renderers wurden visuell geprüft.
 - Ein separater Probe-Mod bestätigte: Syntaxfehler, fehlender Import und geworfener Validierungsfehler melden Fehler und behalten die letzte gültige Ansicht. Nach Korrektur wird die neue Ansicht geladen. Probe-Mods wurden entfernt.
 - Sicherung vor der Migration: `C:\Users\MarioAdrian\.config\herdr-app\backups\prompt-bar-jsdoc-6c0a93cb5e6148959ed18f670ff30610`.
@@ -151,3 +151,21 @@ Abweichungen vom Ablauf:
 - Eigener Feature-Branch im bestehenden Checkout; kein zusätzlicher Worktree. Die vorhandenen Nutzeränderungen bleiben erhalten.
 - Fortschrittsprotokoll im ignorierten `node_modules/.cache/javascript-prompt-config/`, da das Git-Bash-Hilfsskript `.superpowers/sdd` als nicht schreibbar meldete. Deutsche Aufgabenüberschriften wurden beibehalten; das Hilfsskript erkennt nur englische Task-Überschriften.
 - Die Quellvalidierung läuft pro Aufruf in einem frischen Bun-Prozess; ein Test zeigte, dass eine neue Query-Zeichenfolge bei Bun-Dateiimports den Modulcache nicht zuverlässig umgeht. Der zusätzliche reine Prüfbefehl `--check` wird auch für manuelle Installationen verwendet.
+## Unabhängiger Abschlussreview und Korrekturen
+
+Der unabhängige Review des Stands `a116bb5` meldete keine kritischen, zwei wichtige und zwei kleine Befunde. Die wichtigen Befunde wurden in einem RED→GREEN-Durchlauf behoben:
+
+- Die Quellprüfung verlangt die exakt vorhandene `prompt-data.js` als Datei und einen mit Buns JavaScript-Scanner erkannten ES-Default-Export. Ein TypeScript-Nachbar und ein synthetischer CommonJS-Default wurden vorher fälschlich akzeptiert; beide Regressionstests wurden erst fehlschlagend und danach erfolgreich ausgeführt.
+- CLI-Fehlertests verwenden ausschließlich `--check`. Schreibende Funktionen werden mit injizierten temporären Zielverzeichnissen geprüft; eine akzeptierte fehlerhafte Testquelle kann dadurch nicht auf die echte Nutzerinstallation kopiert werden.
+- Die unbekannte-Option-Problematik wurde als wichtig eingestuft, weil ein Tippfehler beim beabsichtigten Prüfen sonst eine Installation auslösen würde. Nur ein Aufruf ohne Argumente installiert; `--check` prüft, andere oder zusätzliche Optionen ergeben einen Usage-Fehler. Die Argumenttests wurden RED→GREEN ausgeführt.
+
+Die abschließende Suite hat 66 erfolgreiche Tests; Typprüfung, reine Quellprüfung und Diff-Prüfung bestehen. Kein erneuter Review wurde beauftragt, da die konkreten Korrekturen durch die fehlgeschlagenen und anschließend erfolgreichen Tests abgesichert sind.
+
+Verbleibender kleiner Befund: Der englische Einleitungskommentar in `mods/prompt-bar/main.js` erwähnt noch die frühere `{run}`-Markierung. Funktion und Benutzerdokumentation verwenden korrekt `action: "run"`; dies ist ein rein redaktioneller Hinweis.
+
+Bewertung der vom Reviewer ausgeklammerten Punkte:
+
+- Das Herdr-Reloadverhalten ist durch die eigenen isolierten Live-Prüfungen belegt; der Reviewer blieb lesend und veränderte keinen App-Zustand.
+- Produktives Einfügen/Senden wurde nicht ausgelöst. Der manuelle Test in einem eigenen Agenten-Terminal bleibt offen; die elf unveränderten Verhaltenstests sind erfolgreich.
+- Atomare Kopie, gleichzeitige externe Änderungen, `HERDR_APP_HOME` im Skript und absichtlich dynamischer Konfigurationscode bleiben ausdrücklich außerhalb des Auftrags. Für einen abweichenden Pfad existiert die dokumentierte geprüfte manuelle Installation.
+- `TODO.md` bleibt wegen bereits vor der Umsetzung vorhandener Nutzeränderungen uncommittet; der abgeschlossene Umsetzungseintrag wurde darin markiert. Die übrigen Änderungen sind auf dem Feature-Branch lokal committet.

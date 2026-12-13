@@ -3,7 +3,9 @@ import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, 
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { updateMod } from "../scripts/update-mod.js";
+import * as installer from "../scripts/update-mod.js";
+
+const { updateMod, parseArgs } = installer;
 
 const roots = [];
 const valid = 'export default { groups: [{ id: "general", label: "General", prompts: [{ id: "a", label: "A", action: "paste", text: "Text" }] }] };';
@@ -67,6 +69,31 @@ test("revalidates changed data when called twice in one process", async () => {
   expect(readFileSync(join(paths.target, "prompt-data.js"), "utf8")).toBe(valid);
 });
 
+test("rejects a TypeScript neighbor when the exact JavaScript catalog is missing", async () => {
+  const paths = fixture();
+  rmSync(join(paths.source, "prompt-data.js"));
+  writeFileSync(join(paths.source, "prompt-data.ts"), "export default { groups: [] };");
+  await expect(updateMod(paths)).rejects.toThrow("prompt-data.js");
+  expect(existsSync(paths.target)).toBe(false);
+});
+
+test("rejects a CommonJS catalog without an ES module default export", async () => {
+  const paths = fixture("module.exports = { groups: [] };");
+  await expect(updateMod(paths)).rejects.toThrow("default export");
+  expect(existsSync(paths.target)).toBe(false);
+});
+
+test.each([["--chek"], ["--check", "source", "extra"], ["--check", "--unknown"]])(
+  "rejects unsupported CLI arguments %j before selecting an installation",
+  (...args) => expect(() => parseArgs(args)).toThrow("Usage:"),
+);
+
+test("selects installation only for no CLI arguments", () => {
+  expect(parseArgs([])).toBe("install");
+  expect(parseArgs(["--check"])).toBe("check");
+  expect(parseArgs(["--check", "source directory"])).toBe("check");
+});
+
 test.each([["syntax error", "export default {", "error"], ["invalid data", invalid, "action"]])(
   "CLI reports %s with a failing exit code",
   (_name, data, diagnostic) => {
@@ -78,7 +105,7 @@ test.each([["syntax error", "export default {", "error"], ["invalid data", inval
     cpSync(fileURLToPath(new URL("../scripts/update-mod.js", import.meta.url)), script);
     cpSync(fileURLToPath(new URL("../mods/prompt-bar/prompts.js", import.meta.url)), join(runtime, "prompts.js"));
     writeFileSync(join(runtime, "prompt-data.js"), data);
-    const result = Bun.spawnSync([process.execPath, script]);
+    const result = Bun.spawnSync([process.execPath, script, "--check"]);
     const output = result.stdout.toString() + result.stderr.toString();
     expect(result.exitCode).not.toBe(0);
     expect(output.toLowerCase()).toContain(diagnostic);
