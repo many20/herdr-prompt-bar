@@ -1,5 +1,5 @@
 import { test, expect } from "bun:test";
-import { parsePrompts, blockText, createInserter, createRunner, focusTarget } from "../mods/prompt-bar/prompts.js";
+import { parsePrompts, normalizeCatalog, blockText, createInserter, createRunner, focusTarget } from "../mods/prompt-bar/prompts.js";
 
 test("parses headings in file order and ignores preamble", () =>
   expect(parsePrompts("Notes\n# Enhance\nDo A\n\n# Review\nDo B\n")).toEqual([
@@ -20,6 +20,114 @@ test("missing file or no headings gives no prompts", () => {
   expect(parsePrompts("just text")).toEqual([]);
 });
 test("drops empty prompts", () => expect(parsePrompts("# Empty\n\n# Full\nx")).toEqual([{ label: "Full", text: "x", run: false }]));
+
+function catalogFixture() {
+  return { groups: [{ id: "general", label: "General", prompts: [{ id: "a", label: "A", action: "paste", text: "Text" }] }] };
+}
+
+test("normalizes groups without changing text or input", () => {
+  const catalog = catalogFixture();
+  catalog.groups[0].prompts[0].text = "\r\n# Heading\r\n\r\ntext\r\n";
+  catalog.groups.push({ id: "other", label: "Other", prompts: [{ id: "b", label: "B", action: "run", text: "git status" }] });
+  const original = structuredClone(catalog);
+  expect(normalizeCatalog(catalog)).toEqual([
+    { id: "a", label: "A", action: "paste", text: "\n# Heading\n\ntext\n" },
+    { id: "b", label: "B", action: "run", text: "git status" },
+  ]);
+  expect(catalog).toEqual(original);
+});
+
+test("accepts empty catalogs and groups", () => {
+  expect(normalizeCatalog({ groups: [] })).toEqual([]);
+  expect(normalizeCatalog({ groups: [{ id: "empty", label: "Empty", prompts: [] }] })).toEqual([]);
+});
+
+test("keeps literal prompt content", () => {
+  const catalog = catalogFixture();
+  const text = "  `code` C:\\repo\\file ${name}\n\n# Heading\n  ";
+  catalog.groups[0].prompts[0].text = text;
+  expect(normalizeCatalog(catalog)[0].text).toBe(text);
+});
+
+test.each([
+  [null, "catalog"], [[], "catalog"], [{}, "groups"], [{ groups: null }, "groups"],
+  [{ groups: [null] }, "groups[0]"], [{ groups: [[]] }, "groups[0]"],
+  [{ groups: [], extra: true }, "extra"],
+])("rejects malformed catalog %j at %s", (value, path) => {
+  expect(() => normalizeCatalog(value)).toThrow(path);
+});
+
+for (const [level, path, keys] of [
+  ["group", "groups[0]", ["id", "label", "prompts"]],
+  ["prompt", "groups[0].prompts[0]", ["id", "label", "action", "text"]],
+]) {
+  for (const key of keys) {
+    test(`rejects missing ${level} ${key}`, () => {
+      const catalog = catalogFixture();
+      const entry = level === "group" ? catalog.groups[0] : catalog.groups[0].prompts[0];
+      delete entry[key];
+      expect(() => normalizeCatalog(catalog)).toThrow(`${path}.${key}`);
+    });
+    test(`rejects wrong type for ${level} ${key}`, () => {
+      const catalog = catalogFixture();
+      const entry = level === "group" ? catalog.groups[0] : catalog.groups[0].prompts[0];
+      entry[key] = 42;
+      expect(() => normalizeCatalog(catalog)).toThrow(`${path}.${key}`);
+    });
+  }
+  test(`rejects unknown ${level} fields`, () => {
+    const catalog = catalogFixture();
+    const entry = level === "group" ? catalog.groups[0] : catalog.groups[0].prompts[0];
+    entry.extra = true;
+    expect(() => normalizeCatalog(catalog)).toThrow(`${path}.extra`);
+  });
+}
+
+test.each(["", "Bad ID", "-bad", "a--b"])("rejects invalid ID %j", (id) => {
+  const catalog = catalogFixture();
+  catalog.groups[0].id = id;
+  expect(() => normalizeCatalog(catalog)).toThrow("groups[0].id");
+  catalog.groups[0].id = "general";
+  catalog.groups[0].prompts[0].id = id;
+  expect(() => normalizeCatalog(catalog)).toThrow("groups[0].prompts[0].id");
+});
+
+test("rejects blank labels and texts", () => {
+  for (const field of ["label", "text"]) {
+    const catalog = catalogFixture();
+    catalog.groups[0].prompts[0][field] = " \n\t ";
+    expect(() => normalizeCatalog(catalog)).toThrow(`groups[0].prompts[0].${field}`);
+  }
+  const catalog = catalogFixture();
+  catalog.groups[0].label = " ";
+  expect(() => normalizeCatalog(catalog)).toThrow("groups[0].label");
+});
+
+test("rejects invalid actions and incomplete later entries", () => {
+  const catalog = catalogFixture();
+  catalog.groups[0].prompts.push({ id: "b", label: "B", action: "execute", text: "x" });
+  expect(() => normalizeCatalog(catalog)).toThrow('groups[0].prompts[1].action: expected "paste" or "run"');
+  catalog.groups[0].prompts[1] = null;
+  expect(() => normalizeCatalog(catalog)).toThrow("groups[0].prompts[1]");
+});
+
+test("rejects duplicate group IDs", () => {
+  const catalog = catalogFixture();
+  catalog.groups.push({ id: "general", label: "Other", prompts: [] });
+  expect(() => normalizeCatalog(catalog)).toThrow("groups[1].id");
+});
+
+test("rejects duplicate prompt IDs across groups", () => {
+  const catalog = catalogFixture();
+  catalog.groups.push({ id: "other", label: "Other", prompts: [{ id: "a", label: "Other", action: "run", text: "x" }] });
+  expect(() => normalizeCatalog(catalog)).toThrow("groups[1].prompts[0].id");
+});
+
+test("allows the same identifier in separate namespaces", () => {
+  const catalog = catalogFixture();
+  catalog.groups[0].id = "a";
+  expect(normalizeCatalog(catalog)[0].id).toBe("a");
+});
 
 function fakeRunIo({ terminal = "t1", code = 0, stderr = "", rejects = false } = {}) {
   const io = {
