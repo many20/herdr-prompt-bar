@@ -3,6 +3,18 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "test": "bun test",
+    "format": "oxfmt",
+    "format:check": "oxfmt --check .",
+    "lint": "oxlint --deny-warnings mods scripts tests",
+    "lint:fix": "oxlint --fix mods scripts tests",
+    "check": "pnpm run format:check && pnpm run lint && pnpm run check:prompts",
+    "check:prompts": "tsc --project jsconfig.prompts.json",
     "update-mod": "bun scripts/update-mod.js"
+  },
+  "devDependencies": {
+    "oxfmt": "^0.82.0",
+    "oxlint": "^1.97.0",
+    "typescript": "~7.0.2"
   }
 }

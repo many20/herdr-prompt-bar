@@ -1,0 +1,20 @@
+{
+  "$schema": "./node_modules/oxfmt/configuration_schema.json",
+  "tabWidth": 2,
+  "useTabs": false,
+  "semi": true,
+  "singleQuote": false,
+  "trailingComma": "all",
+  "endOfLine": "lf",
+  "proseWrap": "preserve",
+  "embeddedLanguageFormatting": "off",
+  "ignorePatterns": [
+    "node_modules/**",
+    ".git/**",
+    ".superpowers/**",
+    "pnpm-lock.yaml",
+    "**/gpui-kit.d.ts",
+    "**/herdr.d.ts",
+    "**/jsconfig.json"
+  ]
+}

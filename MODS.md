@@ -12,22 +12,22 @@ Verwende `layouts/estro.json` aus diesem Repo. Das [Original-Estro](https://gith
 
 Upstream: [munza/herdr-mods](https://github.com/munza/herdr-mods), Lizenz Apache-2.0. Verwende den geprüften Commit [`35425e69d48523e8d90cfb7611524b0af8827e24`](https://github.com/munza/herdr-mods/commit/35425e69d48523e8d90cfb7611524b0af8827e24). Die Tabelle nennt dessen Versionen; wechsle nicht stillschweigend auf den neuesten Stand von `main`.
 
-| Mod / Dokumentation | Ordnername | Version | Zweck |
-| --- | --- | --- | --- |
-| [Better Sidebar](https://github.com/munza/herdr-mods/tree/main/better-sidebar) | `better-sidebar` | 3.10.0 | Spaces, Agenten, Worktrees, Git-Zweige und PR-Status |
-| [Better Tabs](https://github.com/munza/herdr-mods/tree/main/better-tabs) | `better-tabs` | 3.3.0 | Verschiebbare, mehrzeilige Tabs und Panel-Verwaltung |
-| [Better Changes](https://github.com/munza/herdr-mods/tree/main/better-changes) | `better-changes` | 2.7.0 | Git-Status, Staging, Commits und Diffs |
-| [Better Files](https://github.com/munza/herdr-mods/tree/main/better-files) | `better-files` | 1.7.0 | Dateibaum, Vorschau und Übergabe an Agenten |
-| [Better Icons](https://github.com/munza/herdr-mods/tree/main/better-icons) | `better-icons` | 1.0.0 | Material-Datei- und Ordnersymbole für die anderen Mods |
-| [Better Config](https://github.com/munza/herdr-mods/tree/main/better-config) | `better-config` | 0.4.0 | Gemeinsamer Einstellungsdialog |
-| [Better Search](https://github.com/munza/herdr-mods/tree/main/better-search) | `better-search` | 0.1.0 | Suche nach Tabs, Agenten, Befehlen, Dateien, Spaces und Ausgaben |
-| [Prompt Bar](README.md) | `prompt-bar` | Keine Versionsangabe | Prompt-Buttons aus diesem Repo |
+| Mod / Dokumentation                                                            | Ordnername       | Version              | Zweck                                                            |
+| ------------------------------------------------------------------------------ | ---------------- | -------------------- | ---------------------------------------------------------------- |
+| [Better Sidebar](https://github.com/munza/herdr-mods/tree/main/better-sidebar) | `better-sidebar` | 3.10.0               | Spaces, Agenten, Worktrees, Git-Zweige und PR-Status             |
+| [Better Tabs](https://github.com/munza/herdr-mods/tree/main/better-tabs)       | `better-tabs`    | 3.3.0                | Verschiebbare, mehrzeilige Tabs und Panel-Verwaltung             |
+| [Better Changes](https://github.com/munza/herdr-mods/tree/main/better-changes) | `better-changes` | 2.7.0                | Git-Status, Staging, Commits und Diffs                           |
+| [Better Files](https://github.com/munza/herdr-mods/tree/main/better-files)     | `better-files`   | 1.7.0                | Dateibaum, Vorschau und Übergabe an Agenten                      |
+| [Better Icons](https://github.com/munza/herdr-mods/tree/main/better-icons)     | `better-icons`   | 1.0.0                | Material-Datei- und Ordnersymbole für die anderen Mods           |
+| [Better Config](https://github.com/munza/herdr-mods/tree/main/better-config)   | `better-config`  | 0.4.0                | Gemeinsamer Einstellungsdialog                                   |
+| [Better Search](https://github.com/munza/herdr-mods/tree/main/better-search)   | `better-search`  | 0.1.0                | Suche nach Tabs, Agenten, Befehlen, Dateien, Spaces und Ausgaben |
+| [Prompt Bar](README.md)                                                        | `prompt-bar`     | Keine Versionsangabe | Prompt-Buttons aus diesem Repo                                   |
 
 ## 1. Zielsystem ermitteln
 
 Die Befehle unten sind für Windows PowerShell geschrieben. Führe sie aus dem Stammverzeichnis dieses Repos und in derselben PowerShell-Sitzung aus, damit die Variablen zwischen den Schritten erhalten bleiben. Auf macOS/Linux übertrage die Dateischritte auf die verfügbare Shell; Verzeichnisstruktur, Versionsbindung, Sicherungen und Prüfungen bleiben gleich.
 
-Benötigt werden Git und Herdr Desktop mit `herdr-app` auf `PATH`. Herdr muss mindestens einmal gestartet worden sein und für die Aktivierung und Sichtprüfung laufen. Getestet wurde diese Zusammenstellung mit Herdr Desktop 0.1.21. Es werden keine npm-Pakete und keine Go-Helfer benötigt; Bun ist für die nachfolgende manuelle Kopie ebenfalls nicht erforderlich.
+Benötigt werden Git, Bun für die Quellprüfung unserer Prompt Bar und Herdr Desktop mit `herdr-app` auf `PATH`. Herdr muss mindestens einmal gestartet worden sein und für die Aktivierung und Sichtprüfung laufen. Getestet wurde diese Zusammenstellung mit Herdr Desktop 0.1.21. Für die Installation werden keine npm-Pakete und keine Go-Helfer benötigt; TypeScript ist nur für die spätere Entwicklung und JSDoc-Prüfung erforderlich. Der installierte Mod benötigt weder Bun noch TypeScript zur Laufzeit.
 
 ```powershell
 $ErrorActionPreference = 'Stop'
@@ -38,7 +38,7 @@ $layoutsDir = Join-Path $herdrHome 'layouts'
 $modNames = @('better-sidebar', 'better-tabs', 'better-changes', 'better-files', 'better-icons', 'better-config', 'better-search')
 $commit = '35425e69d48523e8d90cfb7611524b0af8827e24'
 
-Get-Command git, herdr-app -ErrorAction Stop
+Get-Command git, bun, herdr-app -ErrorAction Stop
 herdr-app --version
 Get-Content -LiteralPath (Join-Path $herdrHome 'AGENTS.md')
 $localNotes = Join-Path $herdrHome 'AGENTS.local.md'
@@ -72,9 +72,12 @@ Prüfe vor Änderungen alle Zielordner. Bereits vorhandene Mods dürfen nur aktu
 
 ## 3. Mods installieren oder aktualisieren
 
-Der folgende Block sichert vorhandene Zielordner und erhält bei Better-Mods den bisherigen `settings`-Block. Prüfe vor dem Ausführen auch die vorhandene `prompt-bar/prompts.md`: Lokale Prompt-Anpassungen müssen mit `mods/prompt-bar/prompts.md` aus diesem Repo abgeglichen werden, damit die Installation sie nicht unbeabsichtigt ersetzt.
+Der folgende Block prüft zuerst unseren JavaScript-Katalog, sichert vorhandene Zielordner und erhält bei Better-Mods den bisherigen `settings`-Block. Gleiche lokale Prompt-Anpassungen vor dem Kopieren mit `mods/prompt-bar/prompt-data.js` im Repo ab. Bei einer Migration von der alten Markdown-Version sichere zusätzlich die installierte `prompts.md` und übernimm dortige eigene Änderungen; diese Datei wird künftig nicht mehr gelesen.
 
 ```powershell
+bun (Join-Path $repoRoot 'scripts/update-mod.js') --check
+if ($LASTEXITCODE -ne 0) { throw 'Prompt catalog validation failed; installation was not changed.' }
+
 $backupDir = Join-Path $herdrHome ('backups/mods-' + [guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Force -Path $backupDir, $modsDir, $layoutsDir | Out-Null
 
@@ -175,6 +178,10 @@ Berichte abschließend die installierten Versionen, den aktiven Layoutnamen, den
 
 ## Spätere Änderungen
 
-Prompts und Prompt-Bar-Code werden im Repo unter `mods/prompt-bar/` gepflegt und von dort in Herdrs `mods/prompt-bar/` kopiert. Bei Standard-Konfigurationspfad geht das auch mit `bun run update-mod`; das Skript berücksichtigt `HERDR_APP_HOME` derzeit nicht. Bei abweichendem Pfad verwende die expliziten Kopierschritte oben.
+Prompts und ihre JSDoc-Typen stehen gemeinsam in `mods/prompt-bar/prompt-data.js`. Der Katalog enthält Gruppen und Prompts mit stabilen IDs, Labels, Text und `action: "paste"` oder `action: "run"`. Die bisherigen zehn Prompts liegen in `general`; die Leiste zeigt alle Gruppen in Dateireihenfolge flach an. Leere Kataloge zeigen `No prompts configured`. Format, Maskierung und Einrückung sind in [README.md](README.md) erklärt.
+
+Bei Standard-Konfigurationspfad prüft und kopiert `bun run update-mod` den gesamten Mod-Ordner; das Skript berücksichtigt `HERDR_APP_HOME` derzeit nicht. Bei abweichendem Pfad verwende die Quellprüfung und die expliziten Kopierschritte oben. `bun scripts/update-mod.js --check` prüft ohne Kopieren, `bun run check:prompts` führt nach Installation der Entwicklungsabhängigkeiten die statische JSDoc-Prüfung aus. Beide Prüfungen sind von Herdrs Laufzeit getrennt.
+
+Bei Syntax-, Import- oder Datenfehlern endet die Quellprüfung vor Änderungen an der Installation. Ungültige direkte Änderungen an einer bereits gültigen installierten Konfiguration lassen die letzte gültige Leiste stehen und erscheinen in Herdrs Fehleranzeige beziehungsweise `herdr-app status`; Korrekturen werden ohne App-Neustart nachgeladen. Die alte Markdown-Datei ist kein Fallback und `{run}` im Label ersetzt keinen expliziten Aktionswert.
 
 Upstream-Updates sind ein eigener Auftrag: neuen Commit und Rezepte prüfen, Versionen aktualisieren, Einstellungen sichern und erhalten und alle Prüfungen wiederholen. Die installierten Mod-Dateien gehören in Herdrs Konfiguration; ein Download-Verzeichnis oder ein erfolgreicher Git-Clone allein ist keine Installation.

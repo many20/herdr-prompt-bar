@@ -1,0 +1,52 @@
+[
+  {
+    "label": "Prompt verbessern",
+    "text": "Verbessere diesen Benutzer-Prompt, damit er für einen Coding-Assistenten klarer und besser umsetzbar ist.\n\nAnweisungen:\n\n1. Erweitere vage Anfragen zu konkreten, umsetzbaren Anweisungen\n2. Ergänze relevanten Kontext aus der Aufgabe und den Namen der geänderten Dateien\n3. Kläre mehrdeutige Begriffe oder Anforderungen\n4. Gliedere den Prompt übersichtlich, wo es passt mit nummerierten Schritten\n5. Behalte die ursprüngliche Absicht bei – ändere nicht, was der Benutzer erreichen will\n6. Fasse dich kurz – keine unnötige Ausführlichkeit\n\nAusgabeformat:\n\nGib NUR den verbesserten Prompt-Text zurück, fertig zum Senden an den Coding-Assistenten.\nFüge keine Erklärungen oder Meta-Kommentare um den Prompt herum hinzu.\nÄndere noch nichts.",
+    "run": false
+  },
+  {
+    "label": "brainstorming",
+    "text": "brainstorming. Ändere noch nichts.",
+    "run": false
+  },
+  {
+    "label": "spec",
+    "text": "erstelle die spec",
+    "run": false
+  },
+  {
+    "label": "plan",
+    "text": "erstelle einen plan",
+    "run": false
+  },
+  {
+    "label": "native",
+    "text": "native umsetzten, go",
+    "run": false
+  },
+  {
+    "label": "deutsch",
+    "text": "Code und Kommentare auf englisch. chat, spec und plan auf deutsch.",
+    "run": false
+  },
+  {
+    "label": "git status",
+    "text": "git status",
+    "run": true
+  },
+  {
+    "label": "herdr job",
+    "text": "Starte für die oben genannte TODO-ID eine Brainstorming-Sitzung:\n\n1. Suche in TODO.md im Repo-Root den Eintrag \"- [ ] <ID> ...\" und nimm ihn\n   mit allen eingerückten Unterpunkten wörtlich. Gibt es die ID nicht oder ist\n   sie schon abgehakt, brich ab und sag es mir.\n2. Starte mit hc eine neue Claude-Sitzung im Repo-Root:\n   hc run --bg --name <id-kleingeschrieben> --cwd \"<Repo-Root>\" --outlive-parent claude\n3. Schicke ihr mit hc send diesen Prompt, wobei <EINTRAG> der kopierte Eintrag ist:\n\n   /brainstorming\n\n   Aufgabe aus TODO.md (<ID>):\n\n   <EINTRAG>\n\n   Arbeite diesen Punkt im Brainstorming mit mir aus und schreib am Ende\n   die Spec. Noch keinen Code schreiben. Wenn die Spec steht, ergänze den\n   Eintrag in TODO.md um \" - Spec: <Pfad>\" und ändere sonst nichts an der Datei.\n\n4. Prüfe mit hc read, ob der Prompt angekommen ist und die Sitzung arbeitet.\n   Antworte mir dann nur mit dem Sitzungsnamen und \"hc attach <name>\".",
+    "run": false
+  },
+  {
+    "label": "handover",
+    "text": "Erstelle eine Übergabe für einen neuen Chat, damit ich dort nahtlos weiterarbeiten kann. Halte fest:\n- Ziel und aktueller Stand\n- Anforderungen und Einschränkungen\n- Getroffene Entscheidungen mit Begründung\n- Bereits erledigte Arbeiten und relevante Ergebnisse\n- Offene Fragen, bekannte Probleme und nächste Schritte\n- Wichtige Dateien, Links und technische Details\nVerwende den gesamten bisherigen Verlauf. Kennzeichne Unsicherheiten und überholte Ansätze. Formuliere die Übergabe so, dass der neue Chat ohne den ursprünglichen Verlauf weiterarbeiten kann. Füge am Ende einen konkreten Arbeitsauftrag für den nächsten Schritt hinzu.",
+    "run": false
+  },
+  {
+    "label": "migrate to bun",
+    "text": "hi ich möchte diesen Dienst umbauen. es soll bun anstelle von nodejs verwendet werden.\nhono mit zod openapi, pnpm, oxfmt, oxlint welche abhängigkeiten könnte man updaten oder entfernen oder\nersetzten? siehst du noch etwas was man mordernisieren könnte?",
+    "run": false
+  }
+]

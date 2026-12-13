@@ -38,9 +38,11 @@
 Ziel: klären, ob der Ansatz trägt, bevor Logik gebaut wird. Das Gerüst bleibt, der fest verdrahtete Button fliegt in Task 3 raus.
 
 **Dateien:**
+
 - Erstellen: `mod.json`, `main.js`, `.gitignore` (`node_modules/`)
 
 **Schnittstellen:**
+
 - Erzeugt: Mod `prompt-bar` wird von herdr-app aus `mods/prompt-bar/` geladen.
 
 - [ ] **Schritt 1: Mod-Ordner anlegen und Dateien kopieren**
@@ -72,9 +74,11 @@ git commit -m "feat: prompt bar skeleton (spike)"
 ### Task 2: `prompts.js` – Parser mit Tests
 
 **Dateien:**
+
 - Erstellen: `prompts.js`, `prompts.test.js`
 
 **Schnittstellen:**
+
 - Erzeugt (alle `export`):
   - `parsePrompts(markdown: string | null): { label: string, text: string }[]` – Zeilen per `\r?\n`; eine Zeile `^## (.+)$` beginnt einen Prompt (Label getrimmt); Text bis zur nächsten solchen Zeile, getrimmt; Text vor der ersten Überschrift verworfen; Prompts mit leerem Text verworfen; `null` → `[]`.
   - `blockText(text: string): string` – `"\n\n" + text`.
@@ -125,11 +129,13 @@ git commit -m "feat: parse prompts.md"
 ### Task 3: `main.js` – echte Leiste, Beobachtung, Einfügen, README
 
 **Dateien:**
+
 - Ändern: `main.js` (Spike-Button ersetzen)
 - Erstellen: `prompts.md` (kurzer Hinweis oben, dann `## Enhance prompt` mit dem Abschnitt ab „## Instructions:" aus `C:\Users\MarioAdrian\Documents\GitHub\ticket-handler-app\PROMPTS.md` ohne die URL-Zeile; dessen eigene `##`-Überschriften zu `###` herabstufen)
 - Erstellen: `README.md` (Deutsch: Zweck in einem Satz, Kopierbefehle für Windows und macOS/Linux, Format von `prompts.md`, Grenze: nur Text in der Zwischenablage wird wiederhergestellt, `bun test`)
 
 **Schnittstellen:**
+
 - Verbraucht: `parsePrompts`, `blockText` aus `prompts.js` (Task 2).
 - Erzeugt: `PromptBar`-Methoden `reload(): Promise<void>`, `insert(text: string, cx): Promise<void>`.
 
@@ -170,9 +176,11 @@ git commit -m "feat: prompt bar buttons from prompts.md"
 Spec: Abschnitt „Modus pro Prompt: `{run}`".
 
 **Dateien:**
+
 - Ändern: `prompts.js`, `prompts.test.js`, `main.js`, `README.md`, `prompts.md` (ein Beispiel `## git status {run}` mit `git status`)
 
 **Schnittstellen:**
+
 - Ändert: `parsePrompts(markdown) → { label: string, text: string, run: boolean }[]` – Überschrift endet auf ` {run}` → `run: true`, Beschriftung ohne ` {run}`; sonst `run: false`.
 - Erzeugt (nach Review): `focusTarget(focus) → shown ?? terminal ?? null` (auch für die Agent-Prüfung) und `createRunner() → run(text, io)`: eine Ausführung gleichzeitig, abgelehnte Sendung → `notify(String(err))`; `io` = `io = { terminal(): string | null, send(terminal, text): Promise<{ code, stdout, stderr }>, notify(message: string) }` – kein Terminal → return; `send`; Exit-Code ≠ 0 → `notify(stderr || stdout)`.
 - `main.js`: Ausführ-Buttons mit `▶ ` vor der Beschriftung; Klick → `run` mit `terminal` = `focusTarget(focused())`, `send` = `hc(["send", terminal, text])`, `notify` = `notify({ title: "Prompt bar", body: message, level: "error" })`; sonst wie bisher `insert`.

@@ -3,8 +3,11 @@
 
 import { View, div } from "gpui-kit";
 import { h_flex } from "gpui-base";
-import { agents, appHome, checking, focused, hc, notify, readTextFile, run, theme, watchFolder } from "herdr";
-import { createInserter, createRunner, focusTarget, parsePrompts } from "./prompts.js";
+import { agents, focused, hc, notify, run, theme } from "herdr";
+import { createInserter, createRunner, focusTarget, normalizeCatalog } from "./prompts.js";
+import catalog from "./prompt-data.js";
+
+const ITEMS = normalizeCatalog(catalog);
 
 const RUN_IO = {
   terminal: () => focusTarget(focused()),
@@ -12,35 +15,11 @@ const RUN_IO = {
   notify: (message) => notify({ title: "Prompt bar", body: message, level: "error" }),
 };
 
-const DIR = appHome() + "/mods/prompt-bar";
-const FILE = DIR + "/prompts.md";
-
 export default class PromptBar extends View {
-  init(_props, cx) {
-    this.items = [];
+  init() {
+    this.items = ITEMS;
     this.insert = createInserter();
     this.runPrompt = createRunner();
-    cx.spawn(async (cx) => {
-      await this.reload();
-      cx.notify();
-      if (checking()) return;
-      for (;;) {
-        this.watch = watchFolder(DIR);
-        await this.watch;
-        if (this.closed) return;
-        await this.reload();
-        cx.notify();
-      }
-    });
-  }
-
-  close(_cx) {
-    this.closed = true;
-    this.watch?.cancel();
-  }
-
-  async reload() {
-    this.items = parsePrompts(await readTextFile(FILE));
   }
 
   // terminal.paste is the only non-submitting insert, so the prompt goes through the clipboard.
@@ -83,12 +62,17 @@ export default class PromptBar extends View {
       .border_t(1)
       .border_color(t.border)
       .text_size(12);
-    if (!this.items.length) return bar.child(div().text_color(t.dim).child("No prompts in prompts.md"));
+    if (!this.items.length)
+      return bar.child(div().text_color(t.dim).child("No prompts configured"));
     return bar.children(
-      this.items.map((item, i) =>
-        item.run
-          ? this.button(t, `prompt-${i}`, "▶ " + item.label, (_, cx) => cx.spawn(() => this.runPrompt(item.text, RUN_IO)))
-          : this.button(t, `prompt-${i}`, item.label, (_, cx) => cx.spawn((cx) => this.insert(item.text, this.io(cx)))),
+      this.items.map((item) =>
+        item.action === "run"
+          ? this.button(t, `prompt-${item.id}`, "▶ " + item.label, (_, cx) =>
+              cx.spawn(() => this.runPrompt(item.text, RUN_IO)),
+            )
+          : this.button(t, `prompt-${item.id}`, item.label, (_, cx) =>
+              cx.spawn((cx) => this.insert(item.text, this.io(cx))),
+            ),
       ),
     );
   }
