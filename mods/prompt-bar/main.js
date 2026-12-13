@@ -62,12 +62,17 @@ export default class PromptBar extends View {
       .border_t(1)
       .border_color(t.border)
       .text_size(12);
-    if (!this.items.length) return bar.child(div().text_color(t.dim).child("No prompts configured"));
+    if (!this.items.length)
+      return bar.child(div().text_color(t.dim).child("No prompts configured"));
     return bar.children(
       this.items.map((item) =>
         item.action === "run"
-          ? this.button(t, `prompt-${item.id}`, "▶ " + item.label, (_, cx) => cx.spawn(() => this.runPrompt(item.text, RUN_IO)))
-          : this.button(t, `prompt-${item.id}`, item.label, (_, cx) => cx.spawn((cx) => this.insert(item.text, this.io(cx)))),
+          ? this.button(t, `prompt-${item.id}`, "▶ " + item.label, (_, cx) =>
+              cx.spawn(() => this.runPrompt(item.text, RUN_IO)),
+            )
+          : this.button(t, `prompt-${item.id}`, item.label, (_, cx) =>
+              cx.spawn((cx) => this.insert(item.text, this.io(cx))),
+            ),
       ),
     );
   }

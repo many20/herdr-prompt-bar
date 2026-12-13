@@ -35,19 +35,19 @@
 
 ## Dateiaufteilung
 
-| Datei | Änderung / Verantwortung |
-| --- | --- |
-| `mods/prompt-bar/prompts.js` | `normalizeCatalog(value)` ergänzen, später Markdown-Parser entfernen; Terminal-Helfer erhalten |
-| `mods/prompt-bar/prompt-data.js` | Neu: JSDoc-Typen und alle zehn migrierten Prompts |
-| `mods/prompt-bar/main.js` | Statischer Katalogimport, Normalisierung, stabile Button-IDs und explizite Aktionen |
-| `mods/prompt-bar/prompts.md` | Nach geprüftem Vergleich entfernen |
-| `tests/prompts.test.js` | Katalogvalidierung; bestehende Terminal-Verhaltenstests erhalten |
-| `tests/fixtures/legacy-prompts.json` | Einmalig erfasste Ausgabe des alten Parsers als Vergleichsbasis |
-| `tests/prompt-data.test.js` | Migration und Typprüfungsfehler nachweisen |
-| `tests/update-mod.test.js` | Installation ausschließlich in temporären Testverzeichnissen prüfen |
-| `scripts/update-mod.js` | `updateMod({ source, target })` exportieren und vor jedem Kopieren validieren |
-| `jsconfig.prompts.json`, `package.json`, `pnpm-lock.yaml` | Entwicklungsabhängigkeit und Typprüfungsbefehl |
-| `README.md`, `MODS.md`, `TODO.md` | Neue Konfiguration, Prüfungen und abgeschlossene Migration dokumentieren |
+| Datei                                                     | Änderung / Verantwortung                                                                       |
+| --------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| `mods/prompt-bar/prompts.js`                              | `normalizeCatalog(value)` ergänzen, später Markdown-Parser entfernen; Terminal-Helfer erhalten |
+| `mods/prompt-bar/prompt-data.js`                          | Neu: JSDoc-Typen und alle zehn migrierten Prompts                                              |
+| `mods/prompt-bar/main.js`                                 | Statischer Katalogimport, Normalisierung, stabile Button-IDs und explizite Aktionen            |
+| `mods/prompt-bar/prompts.md`                              | Nach geprüftem Vergleich entfernen                                                             |
+| `tests/prompts.test.js`                                   | Katalogvalidierung; bestehende Terminal-Verhaltenstests erhalten                               |
+| `tests/fixtures/legacy-prompts.json`                      | Einmalig erfasste Ausgabe des alten Parsers als Vergleichsbasis                                |
+| `tests/prompt-data.test.js`                               | Migration und Typprüfungsfehler nachweisen                                                     |
+| `tests/update-mod.test.js`                                | Installation ausschließlich in temporären Testverzeichnissen prüfen                            |
+| `scripts/update-mod.js`                                   | `updateMod({ source, target })` exportieren und vor jedem Kopieren validieren                  |
+| `jsconfig.prompts.json`, `package.json`, `pnpm-lock.yaml` | Entwicklungsabhängigkeit und Typprüfungsbefehl                                                 |
+| `README.md`, `MODS.md`, `TODO.md`                         | Neue Konfiguration, Prüfungen und abgeschlossene Migration dokumentieren                       |
 
 ## Aufgabe 1: Reine Katalogvalidierung
 
@@ -122,18 +122,18 @@
 
 ## Abgleich mit der Spec
 
-| Abnahmekriterium | Aufgabe |
-| --- | --- |
-| 1: zehn Prompts unverändert | 2.1–2.4, 4.5, 5.5 |
-| 2: Text mit Überschriften und Maskierung | 1.5, 2.2–2.4, 5.1 |
-| 3: statische Typfehler, keine Ausgabedateien | 2.5–2.7 |
-| 4: vollständige Laufzeitvalidierung | 1.1–1.5 |
-| 5: Reihenfolge, leere Kataloge, stabile IDs | 1.1, 1.3, 4.4, 5.5 |
-| 6: bisheriges Terminal-Verhalten | 4.5–4.6, 5.6 |
-| 7: fehlerhafte Quelle verändert Installation nicht | 3.1–3.6 |
-| 8: Nachladen und letzte gültige Version | 4.1–4.2, 5.5 |
-| 9: Herdr-Check, Status und Sichtprüfung | 5.4–5.6 |
-| 10: Tests, Typprüfung, keine Laufzeitpakete | 2.5–2.7, 4.6, 5.3–5.4 |
+| Abnahmekriterium                                   | Aufgabe               |
+| -------------------------------------------------- | --------------------- |
+| 1: zehn Prompts unverändert                        | 2.1–2.4, 4.5, 5.5     |
+| 2: Text mit Überschriften und Maskierung           | 1.5, 2.2–2.4, 5.1     |
+| 3: statische Typfehler, keine Ausgabedateien       | 2.5–2.7               |
+| 4: vollständige Laufzeitvalidierung                | 1.1–1.5               |
+| 5: Reihenfolge, leere Kataloge, stabile IDs        | 1.1, 1.3, 4.4, 5.5    |
+| 6: bisheriges Terminal-Verhalten                   | 4.5–4.6, 5.6          |
+| 7: fehlerhafte Quelle verändert Installation nicht | 3.1–3.6               |
+| 8: Nachladen und letzte gültige Version            | 4.1–4.2, 5.5          |
+| 9: Herdr-Check, Status und Sichtprüfung            | 5.4–5.6               |
+| 10: Tests, Typprüfung, keine Laufzeitpakete        | 2.5–2.7, 4.6, 5.3–5.4 |
 
 Der Plan wurde gegen die Spec und die aktuellen Dateipfade geprüft. Die Schritte und ihre erwarteten Ergebnisse sind Arbeitsaufträge; ihre Checkboxen bedeuten noch keine ausgeführte Implementierung.
 
@@ -151,6 +151,7 @@ Abweichungen vom Ablauf:
 - Eigener Feature-Branch im bestehenden Checkout; kein zusätzlicher Worktree. Die vorhandenen Nutzeränderungen bleiben erhalten.
 - Fortschrittsprotokoll im ignorierten `node_modules/.cache/javascript-prompt-config/`, da das Git-Bash-Hilfsskript `.superpowers/sdd` als nicht schreibbar meldete. Deutsche Aufgabenüberschriften wurden beibehalten; das Hilfsskript erkennt nur englische Task-Überschriften.
 - Die Quellvalidierung läuft pro Aufruf in einem frischen Bun-Prozess; ein Test zeigte, dass eine neue Query-Zeichenfolge bei Bun-Dateiimports den Modulcache nicht zuverlässig umgeht. Der zusätzliche reine Prüfbefehl `--check` wird auch für manuelle Installationen verwendet.
+
 ## Unabhängiger Abschlussreview und Korrekturen
 
 Der unabhängige Review des Stands `a116bb5` meldete keine kritischen, zwei wichtige und zwei kleine Befunde. Die wichtigen Befunde wurden in einem RED→GREEN-Durchlauf behoben:
@@ -169,4 +170,4 @@ Bewertung der vom Reviewer ausgeklammerten Punkte:
 - Produktives Einfügen/Senden wurde nicht ausgelöst. Der manuelle Test in einem eigenen Agenten-Terminal bleibt offen; die elf unveränderten Verhaltenstests sind erfolgreich.
 - Atomare Kopie, gleichzeitige externe Änderungen, `HERDR_APP_HOME` im Skript und absichtlich dynamischer Konfigurationscode bleiben ausdrücklich außerhalb des Auftrags. Für einen abweichenden Pfad existiert die dokumentierte geprüfte manuelle Installation.
 - `TODO.md` bleibt wegen bereits vor der Umsetzung vorhandener Nutzeränderungen uncommittet; der abgeschlossene Umsetzungseintrag wurde darin markiert. Die übrigen Änderungen sind auf dem Feature-Branch lokal committet.
-Parallele Nutzeränderungen beim Abschluss: `prompt-data.js` wurde während der Umsetzung um den Prompt `subagent` erweitert und der Text von `native` geändert. Diese Änderungen bleiben unangetastet und uncommittet. Ein separater, unveränderter Snapshot von `f34653d` besteht alle 66 Tests und die Typprüfung. Im aktuellen Arbeitsverzeichnis bestehen 65 Tests; `preserves the legacy prompt catalog` schlägt wegen der bewusst geänderten Texte und des elften Eintrags gegenüber der Zehn-Prompt-Migrationsreferenz fehl. Die aktuelle Nutzerkonfiguration besteht weiterhin Typ- und Laufzeitprüfung. Diese parallelen Inhaltsänderungen sind nicht Teil des Migration-Commits.
+  Parallele Nutzeränderungen beim Abschluss: `prompt-data.js` wurde während der Umsetzung um den Prompt `subagent` erweitert und der Text von `native` geändert. Diese Änderungen bleiben unangetastet und uncommittet. Ein separater, unveränderter Snapshot von `f34653d` besteht alle 66 Tests und die Typprüfung. Im aktuellen Arbeitsverzeichnis bestehen 65 Tests; `preserves the legacy prompt catalog` schlägt wegen der bewusst geänderten Texte und des elften Eintrags gegenüber der Zehn-Prompt-Migrationsreferenz fehl. Die aktuelle Nutzerkonfiguration besteht weiterhin Typ- und Laufzeitprüfung. Diese parallelen Inhaltsänderungen sind nicht Teil des Migration-Commits.

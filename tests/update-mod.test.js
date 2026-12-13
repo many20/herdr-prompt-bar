@@ -1,5 +1,14 @@
 import { afterEach, test, expect } from "bun:test";
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import {
+  cpSync,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  readdirSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -8,7 +17,8 @@ import * as installer from "../scripts/update-mod.js";
 const { updateMod, parseArgs } = installer;
 
 const roots = [];
-const valid = 'export default { groups: [{ id: "general", label: "General", prompts: [{ id: "a", label: "A", action: "paste", text: "Text" }] }] };';
+const valid =
+  'export default { groups: [{ id: "general", label: "General", prompts: [{ id: "a", label: "A", action: "paste", text: "Text" }] }] };';
 const invalid = valid.replace('action: "paste"', 'action: "execute"');
 
 afterEach(() => {
@@ -29,7 +39,7 @@ test("rejects invalid data before touching target", async () => {
   const paths = fixture(invalid);
   mkdirSync(paths.target);
   writeFileSync(join(paths.target, "sentinel.txt"), "previous installation");
-  await expect(updateMod(paths)).rejects.toThrow('groups[0].prompts[0].action');
+  await expect(updateMod(paths)).rejects.toThrow("groups[0].prompts[0].action");
   expect(readdirSync(paths.target)).toEqual(["sentinel.txt"]);
   expect(readFileSync(join(paths.target, "sentinel.txt"), "utf8")).toBe("previous installation");
 });
@@ -37,7 +47,11 @@ test("rejects invalid data before touching target", async () => {
 test.each([
   ["syntax error", "export default {", ""],
   ["missing default export", "export const catalog = {};", "catalog"],
-  ["import exception", 'throw new Error("fixture import failed"); export default {};', "fixture import failed"],
+  [
+    "import exception",
+    'throw new Error("fixture import failed"); export default {};',
+    "fixture import failed",
+  ],
 ])("leaves absent target absent on %s", async (_name, data, message) => {
   const paths = fixture(data);
   await expect(updateMod(paths)).rejects.toThrow(message);
@@ -46,7 +60,8 @@ test.each([
 
 test("copies a valid runtime folder directly into target", async () => {
   const paths = fixture();
-  for (const name of ["main.js", "prompts.js", "mod.json"]) writeFileSync(join(paths.source, name), `runtime ${name}`);
+  for (const name of ["main.js", "prompts.js", "mod.json"])
+    writeFileSync(join(paths.source, name), `runtime ${name}`);
   mkdirSync(join(paths.source, "icons"));
   writeFileSync(join(paths.source, "icons", "file.svg"), "<svg />");
   mkdirSync(paths.target);
@@ -94,20 +109,23 @@ test("selects installation only for no CLI arguments", () => {
   expect(parseArgs(["--check", "source directory"])).toBe("check");
 });
 
-test.each([["syntax error", "export default {", "error"], ["invalid data", invalid, "action"]])(
-  "CLI reports %s with a failing exit code",
-  (_name, data, diagnostic) => {
-    const paths = fixture(data);
-    const script = join(paths.root, "scripts", "update-mod.js");
-    const runtime = join(paths.root, "mods", "prompt-bar");
-    mkdirSync(join(paths.root, "scripts"));
-    mkdirSync(runtime, { recursive: true });
-    cpSync(fileURLToPath(new URL("../scripts/update-mod.js", import.meta.url)), script);
-    cpSync(fileURLToPath(new URL("../mods/prompt-bar/prompts.js", import.meta.url)), join(runtime, "prompts.js"));
-    writeFileSync(join(runtime, "prompt-data.js"), data);
-    const result = Bun.spawnSync([process.execPath, script, "--check"]);
-    const output = result.stdout.toString() + result.stderr.toString();
-    expect(result.exitCode).not.toBe(0);
-    expect(output.toLowerCase()).toContain(diagnostic);
-  },
-);
+test.each([
+  ["syntax error", "export default {", "error"],
+  ["invalid data", invalid, "action"],
+])("CLI reports %s with a failing exit code", (_name, data, diagnostic) => {
+  const paths = fixture(data);
+  const script = join(paths.root, "scripts", "update-mod.js");
+  const runtime = join(paths.root, "mods", "prompt-bar");
+  mkdirSync(join(paths.root, "scripts"));
+  mkdirSync(runtime, { recursive: true });
+  cpSync(fileURLToPath(new URL("../scripts/update-mod.js", import.meta.url)), script);
+  cpSync(
+    fileURLToPath(new URL("../mods/prompt-bar/prompts.js", import.meta.url)),
+    join(runtime, "prompts.js"),
+  );
+  writeFileSync(join(runtime, "prompt-data.js"), data);
+  const result = Bun.spawnSync([process.execPath, script, "--check"]);
+  const output = result.stdout.toString() + result.stderr.toString();
+  expect(result.exitCode).not.toBe(0);
+  expect(output.toLowerCase()).toContain(diagnostic);
+});

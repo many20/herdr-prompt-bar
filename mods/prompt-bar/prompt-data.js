@@ -70,7 +70,13 @@ Füge keine Erklärungen oder Meta-Kommentare um den Prompt herum hinzu.
           id: "native",
           label: "native",
           action: "paste",
-          text: `native umsetzten, go`,
+          text: `native umsetzten, eigener branch und worktree, spec und plan darein einchecken, go`,
+        },
+        {
+          id: "subagent",
+          label: "subagent",
+          action: "paste",
+          text: `subagent driven umsetzten, eigener branch und worktree, spec und plan darein einchecken, go`,
         },
         {
           id: "german",
@@ -127,9 +133,28 @@ Verwende den gesamten bisherigen Verlauf. Kennzeichne Unsicherheiten und überho
           id: "migrate-to-bun",
           label: "migrate to bun",
           action: "paste",
-          text: `hi ich möchte diesen Dienst umbauen. es soll bun anstelle von nodejs verwendet werden.
-hono mit zod openapi, pnpm, oxfmt, oxlint welche abhängigkeiten könnte man updaten oder entfernen oder
-ersetzten? siehst du noch etwas was man mordernisieren könnte?`,
+          text: `Analysiere dieses Repository und erarbeite einen konkreten Plan zur Modernisierung des Dienstes.
+
+Zielstack:
+- Bun statt Node.js als Runtime
+- Hono als HTTP-Framework
+- Zod mit OpenAPI-Integration für Validierung und API-Dokumentation
+- pnpm als Paketmanager
+- Oxfmt für Formatierung
+- Oxlint für statische Codeanalyse
+Untersuche zuerst Architektur, Abhängigkeiten, Tests, Scripts sowie Docker-, CI- und Deployment-Konfiguration.
+
+Beantworte anschließend:
+1. Welche Änderungen sind für die Migration erforderlich? Prüfe insbesondere Bun-Kompatibilität, verwendete Node.js-APIs und native Abhängigkeiten.
+2. Welche Abhängigkeiten sollten aktualisiert, entfernt oder ersetzt werden? Nenne konkrete Pakete, geeignete Versionen und begründe jede Empfehlung anhand ihrer Verwendung im Projekt.
+3. Wie lassen sich Validierung und OpenAPI-Dokumentation aus gemeinsamen Zod-Schemas ableiten?
+4. Welche zusätzlichen Modernisierungen bringen einen nachvollziehbaren Nutzen, etwa bei Tests, Fehlerbehandlung, Logging, Konfiguration oder Deployment?
+5. Welche Anpassungen benötigen package.json, Lockfile, Formatter-/Linter-Konfiguration und Git-Hooks?
+Trenne notwendige Änderungen von optionalen Verbesserungen. Bewerte Nutzen, Aufwand, Risiken und mögliche Breaking Changes. Prüfe aktuelle Versions- und Kompatibilitätsangaben anhand offizieller Quellen.
+
+Erstelle einen schrittweisen Migrationsplan mit betroffenen Dateien und überprüfbaren Abnahmekriterien. Bestehende Funktionen und API-Verträge sollen erhalten bleiben; kennzeichne erforderliche Abweichungen ausdrücklich.
+
+Ändere zunächst keine Dateien. Analyse und Plan auf Deutsch, Code und Code-Kommentare auf Englisch.`,
         },
       ],
     },

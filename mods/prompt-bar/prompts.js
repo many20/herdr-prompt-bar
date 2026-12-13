@@ -2,12 +2,16 @@
 
 /** Validate the entire catalog before publishing a flat list, without mutating its data. */
 export function normalizeCatalog(value) {
-  const fail = (path, message) => { throw new Error(`${path || "catalog"}: ${message}`); };
-  const field = (path, key) => path ? `${path}.${key}` : key;
+  const fail = (path, message) => {
+    throw new Error(`${path || "catalog"}: ${message}`);
+  };
+  const field = (path, key) => (path ? `${path}.${key}` : key);
   const object = (entry, path, keys) => {
-    if (!entry || typeof entry !== "object" || Array.isArray(entry)) fail(path, "expected an object");
+    if (!entry || typeof entry !== "object" || Array.isArray(entry))
+      fail(path, "expected an object");
     for (const key of keys) {
-      if (!Object.prototype.hasOwnProperty.call(entry, key)) fail(field(path, key), "required field");
+      if (!Object.prototype.hasOwnProperty.call(entry, key))
+        fail(field(path, key), "required field");
     }
     for (const key of Object.keys(entry)) {
       if (!keys.includes(key)) fail(field(path, key), "unknown field");
@@ -17,7 +21,8 @@ export function normalizeCatalog(value) {
     if (typeof entry !== "string" || !entry.trim()) fail(path, "expected a non-empty string");
   };
   const identifier = (entry, path, seen) => {
-    if (typeof entry !== "string" || !/^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/.test(entry)) fail(path, "expected a lowercase kebab-case ID");
+    if (typeof entry !== "string" || !/^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/.test(entry))
+      fail(path, "expected a lowercase kebab-case ID");
     if (seen.has(entry)) fail(path, `duplicate ID "${entry}"`);
     seen.add(entry);
   };
@@ -37,9 +42,15 @@ export function normalizeCatalog(value) {
       object(prompt, promptPath, ["id", "label", "action", "text"]);
       identifier(prompt.id, `${promptPath}.id`, promptIds);
       text(prompt.label, `${promptPath}.label`);
-      if (prompt.action !== "paste" && prompt.action !== "run") fail(`${promptPath}.action`, 'expected "paste" or "run"');
+      if (prompt.action !== "paste" && prompt.action !== "run")
+        fail(`${promptPath}.action`, 'expected "paste" or "run"');
       text(prompt.text, `${promptPath}.text`);
-      result.push({ id: prompt.id, label: prompt.label, action: prompt.action, text: prompt.text.replace(/\r\n/g, "\n") });
+      result.push({
+        id: prompt.id,
+        label: prompt.label,
+        action: prompt.action,
+        text: prompt.text.replace(/\r\n/g, "\n"),
+      });
     }
   }
   return result;

@@ -1,14 +1,32 @@
 import { test, expect } from "bun:test";
-import { normalizeCatalog, blockText, createInserter, createRunner, focusTarget } from "../mods/prompt-bar/prompts.js";
+import {
+  normalizeCatalog,
+  blockText,
+  createInserter,
+  createRunner,
+  focusTarget,
+} from "../mods/prompt-bar/prompts.js";
 
 function catalogFixture() {
-  return { groups: [{ id: "general", label: "General", prompts: [{ id: "a", label: "A", action: "paste", text: "Text" }] }] };
+  return {
+    groups: [
+      {
+        id: "general",
+        label: "General",
+        prompts: [{ id: "a", label: "A", action: "paste", text: "Text" }],
+      },
+    ],
+  };
 }
 
 test("normalizes groups without changing text or input", () => {
   const catalog = catalogFixture();
   catalog.groups[0].prompts[0].text = "\r\n# Heading\r\n\r\ntext\r\n";
-  catalog.groups.push({ id: "other", label: "Other", prompts: [{ id: "b", label: "B", action: "run", text: "git status" }] });
+  catalog.groups.push({
+    id: "other",
+    label: "Other",
+    prompts: [{ id: "b", label: "B", action: "run", text: "git status" }],
+  });
   const original = structuredClone(catalog);
   expect(normalizeCatalog(catalog)).toEqual([
     { id: "a", label: "A", action: "paste", text: "\n# Heading\n\ntext\n" },
@@ -30,8 +48,12 @@ test("keeps literal prompt content", () => {
 });
 
 test.each([
-  [null, "catalog"], [[], "catalog"], [{}, "groups"], [{ groups: null }, "groups"],
-  [{ groups: [null] }, "groups[0]"], [{ groups: [[]] }, "groups[0]"],
+  [null, "catalog"],
+  [[], "catalog"],
+  [{}, "groups"],
+  [{ groups: null }, "groups"],
+  [{ groups: [null] }, "groups[0]"],
+  [{ groups: [[]] }, "groups[0]"],
   [{ groups: [], extra: true }, "extra"],
 ])("rejects malformed catalog %j at %s", (value, path) => {
   expect(() => normalizeCatalog(value)).toThrow(path);
@@ -86,7 +108,9 @@ test("rejects blank labels and texts", () => {
 test("rejects invalid actions and incomplete later entries", () => {
   const catalog = catalogFixture();
   catalog.groups[0].prompts.push({ id: "b", label: "B", action: "execute", text: "x" });
-  expect(() => normalizeCatalog(catalog)).toThrow('groups[0].prompts[1].action: expected "paste" or "run"');
+  expect(() => normalizeCatalog(catalog)).toThrow(
+    'groups[0].prompts[1].action: expected "paste" or "run"',
+  );
   catalog.groups[0].prompts[1] = null;
   expect(() => normalizeCatalog(catalog)).toThrow("groups[0].prompts[1]");
 });
@@ -99,7 +123,11 @@ test("rejects duplicate group IDs", () => {
 
 test("rejects duplicate prompt IDs across groups", () => {
   const catalog = catalogFixture();
-  catalog.groups.push({ id: "other", label: "Other", prompts: [{ id: "a", label: "Other", action: "run", text: "x" }] });
+  catalog.groups.push({
+    id: "other",
+    label: "Other",
+    prompts: [{ id: "a", label: "Other", action: "run", text: "x" }],
+  });
   expect(() => normalizeCatalog(catalog)).toThrow("groups[1].prompts[0].id");
 });
 
@@ -167,8 +195,13 @@ function fakeIo({ clip = "ALT", agent = true, pasteThrows = false } = {}) {
     pasted: [],
     hasTarget: () => agent,
     read: () => io.clip,
-    write: (t) => { io.clip = t; },
-    paste: () => { if (pasteThrows) throw new Error("paste failed"); io.pasted.push(io.clip); },
+    write: (t) => {
+      io.clip = t;
+    },
+    paste: () => {
+      if (pasteThrows) throw new Error("paste failed");
+      io.pasted.push(io.clip);
+    },
     sleep: () => Promise.resolve(),
   };
   return io;

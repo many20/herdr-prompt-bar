@@ -12,11 +12,11 @@ Diese Spec ersetzt die Markdown-Formatbeschreibung in [der bisherigen Spec](2026
 
 ## Betrachtete Ansätze
 
-| Ansatz | Abwägung |
-| --- | --- |
-| Markdown | Gut für Texte, benötigt aber eigene Syntax für Metadaten; eine `# `-Überschrift im Prompt wird aktuell als neuer Eintrag erkannt. |
-| JSON | Direkt lesbar und eindeutig strukturiert, aber mehrzeilige Texte und Anführungszeichen müssen maskiert werden. |
-| YAML | Gute Darstellung langer Texte; benötigt einen Parser im Mod oder eine Konvertierung beim Übertragen. |
+| Ansatz               | Abwägung                                                                                                                                                           |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Markdown             | Gut für Texte, benötigt aber eigene Syntax für Metadaten; eine `# `-Überschrift im Prompt wird aktuell als neuer Eintrag erkannt.                                  |
+| JSON                 | Direkt lesbar und eindeutig strukturiert, aber mehrzeilige Texte und Anführungszeichen müssen maskiert werden.                                                     |
+| YAML                 | Gute Darstellung langer Texte; benötigt einen Parser im Mod oder eine Konvertierung beim Übertragen.                                                               |
 | JavaScript mit JSDoc | Gewählt: mehrzeilige Texte, Struktur und Typbeschreibungen in einer Datei; direkte Modulimporte ohne TypeScript-Quelldateien. Die Datei enthält ausführbaren Code. |
 
 ## Umfang
@@ -156,18 +156,18 @@ Der Arbeitsablauf bleibt bestehen: Konfiguration im Repo bearbeiten und mit `bun
 
 Alle vorhandenen Einträge kommen zunächst in die Gruppe `general` mit dem Label `Allgemein`. Ihre aktuelle Reihenfolge bleibt bestehen; eine fachliche Neugruppierung ist kein Bestandteil der Migration.
 
-| Bisheriges Label | Neue ID | Aktion |
-| --- | --- | --- |
+| Bisheriges Label  | Neue ID          | Aktion  |
+| ----------------- | ---------------- | ------- |
 | Prompt verbessern | `improve-prompt` | `paste` |
-| brainstorming | `brainstorming` | `paste` |
-| spec | `spec` | `paste` |
-| plan | `plan` | `paste` |
-| native | `native` | `paste` |
-| deutsch | `german` | `paste` |
-| git status {run} | `git-status` | `run` |
-| herdr job | `herdr-job` | `paste` |
-| handover | `handover` | `paste` |
-| migrate to bun | `migrate-to-bun` | `paste` |
+| brainstorming     | `brainstorming`  | `paste` |
+| spec              | `spec`           | `paste` |
+| plan              | `plan`           | `paste` |
+| native            | `native`         | `paste` |
+| deutsch           | `german`         | `paste` |
+| git status {run}  | `git-status`     | `run`   |
+| herdr job         | `herdr-job`      | `paste` |
+| handover          | `handover`       | `paste` |
+| migrate to bun    | `migrate-to-bun` | `paste` |
 
 Labels werden aus dem bisher geparsten Ergebnis übernommen; beim Git-Status entfällt weiterhin die technische Markierung `{run}`. Die Texte entsprechen exakt der Ausgabe des bisherigen Markdown-Parsers, einschließlich dessen bereits vorgenommener Entfernung äußerer Leerzeilen und LF-Zeilenumbrüche. Alle Inhalte bleiben vollständig erhalten.
 

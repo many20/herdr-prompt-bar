@@ -74,9 +74,21 @@ Alle Laufzeitdateien liegen in `mods/prompt-bar/`: `main.js`, `prompts.js`, `pro
 
 ```sh
 pnpm install --frozen-lockfile
-bun test
-bun run check:prompts
+bun run check
+bun run test
 ```
+
+| Script                  | Aufgabe                                                                                                    |
+| ----------------------- | ---------------------------------------------------------------------------------------------------------- |
+| `bun run fmt`           | Projektdateien mit Oxfmt formatieren                                                                       |
+| `bun run fmt:check`     | Formatierung ohne Dateiänderungen prüfen                                                                   |
+| `bun run lint`          | JavaScript unter `mods/`, `scripts/` und `tests/` mit Oxlint prüfen; Warnungen lassen den Aufruf scheitern |
+| `bun run lint:fix`      | Sichere automatische Lint-Korrekturen anwenden                                                             |
+| `bun run check:prompts` | JSDoc-Typen der Prompt-Konfiguration prüfen                                                                |
+| `bun run check`         | Format-, Lint- und JSDoc-Prüfung nacheinander ausführen                                                    |
+| `bun run test`          | Bun-Tests ausführen                                                                                        |
+
+Oxfmt und Oxlint sind ausschließlich Entwicklungsabhängigkeiten. Ihre CLI-Dateien werden direkt mit Bun gestartet, sodass keine aktive Node-Version erforderlich ist. Die Konfiguration liegt in `.oxfmtrc.json` und `.oxlintrc.json`. Generierte Typdateien, Cache-Verzeichnisse und das von pnpm verwaltete Lockfile werden von Oxfmt ausgenommen. Es wird kein Git-Hook eingerichtet.
 
 TypeScript dient ausschließlich der JSDoc-Prüfung mit `jsconfig.prompts.json`; es entstehen keine Ausgabedateien. Herdr benötigt zur Laufzeit weder Bun, TypeScript noch npm-Pakete. Die Tests prüfen unter anderem den exakten Vergleich aller zehn migrierten Texte, Katalogfehler, Typfehler und Kopieren ohne Zieländerung bei ungültigen Daten.
 

@@ -12,16 +12,16 @@ Verwende `layouts/estro.json` aus diesem Repo. Das [Original-Estro](https://gith
 
 Upstream: [munza/herdr-mods](https://github.com/munza/herdr-mods), Lizenz Apache-2.0. Verwende den geprüften Commit [`35425e69d48523e8d90cfb7611524b0af8827e24`](https://github.com/munza/herdr-mods/commit/35425e69d48523e8d90cfb7611524b0af8827e24). Die Tabelle nennt dessen Versionen; wechsle nicht stillschweigend auf den neuesten Stand von `main`.
 
-| Mod / Dokumentation | Ordnername | Version | Zweck |
-| --- | --- | --- | --- |
-| [Better Sidebar](https://github.com/munza/herdr-mods/tree/main/better-sidebar) | `better-sidebar` | 3.10.0 | Spaces, Agenten, Worktrees, Git-Zweige und PR-Status |
-| [Better Tabs](https://github.com/munza/herdr-mods/tree/main/better-tabs) | `better-tabs` | 3.3.0 | Verschiebbare, mehrzeilige Tabs und Panel-Verwaltung |
-| [Better Changes](https://github.com/munza/herdr-mods/tree/main/better-changes) | `better-changes` | 2.7.0 | Git-Status, Staging, Commits und Diffs |
-| [Better Files](https://github.com/munza/herdr-mods/tree/main/better-files) | `better-files` | 1.7.0 | Dateibaum, Vorschau und Übergabe an Agenten |
-| [Better Icons](https://github.com/munza/herdr-mods/tree/main/better-icons) | `better-icons` | 1.0.0 | Material-Datei- und Ordnersymbole für die anderen Mods |
-| [Better Config](https://github.com/munza/herdr-mods/tree/main/better-config) | `better-config` | 0.4.0 | Gemeinsamer Einstellungsdialog |
-| [Better Search](https://github.com/munza/herdr-mods/tree/main/better-search) | `better-search` | 0.1.0 | Suche nach Tabs, Agenten, Befehlen, Dateien, Spaces und Ausgaben |
-| [Prompt Bar](README.md) | `prompt-bar` | Keine Versionsangabe | Prompt-Buttons aus diesem Repo |
+| Mod / Dokumentation                                                            | Ordnername       | Version              | Zweck                                                            |
+| ------------------------------------------------------------------------------ | ---------------- | -------------------- | ---------------------------------------------------------------- |
+| [Better Sidebar](https://github.com/munza/herdr-mods/tree/main/better-sidebar) | `better-sidebar` | 3.10.0               | Spaces, Agenten, Worktrees, Git-Zweige und PR-Status             |
+| [Better Tabs](https://github.com/munza/herdr-mods/tree/main/better-tabs)       | `better-tabs`    | 3.3.0                | Verschiebbare, mehrzeilige Tabs und Panel-Verwaltung             |
+| [Better Changes](https://github.com/munza/herdr-mods/tree/main/better-changes) | `better-changes` | 2.7.0                | Git-Status, Staging, Commits und Diffs                           |
+| [Better Files](https://github.com/munza/herdr-mods/tree/main/better-files)     | `better-files`   | 1.7.0                | Dateibaum, Vorschau und Übergabe an Agenten                      |
+| [Better Icons](https://github.com/munza/herdr-mods/tree/main/better-icons)     | `better-icons`   | 1.0.0                | Material-Datei- und Ordnersymbole für die anderen Mods           |
+| [Better Config](https://github.com/munza/herdr-mods/tree/main/better-config)   | `better-config`  | 0.4.0                | Gemeinsamer Einstellungsdialog                                   |
+| [Better Search](https://github.com/munza/herdr-mods/tree/main/better-search)   | `better-search`  | 0.1.0                | Suche nach Tabs, Agenten, Befehlen, Dateien, Spaces und Ausgaben |
+| [Prompt Bar](README.md)                                                        | `prompt-bar`     | Keine Versionsangabe | Prompt-Buttons aus diesem Repo                                   |
 
 ## 1. Zielsystem ermitteln
 
