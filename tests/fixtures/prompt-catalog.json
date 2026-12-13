@@ -21,7 +21,12 @@
   },
   {
     "label": "native",
-    "text": "native umsetzten, go",
+    "text": "native umsetzten, eigener branch und worktree, spec und plan darein einchecken, go",
+    "run": false
+  },
+  {
+    "label": "subagent",
+    "text": "subagent driven umsetzten, eigener branch und worktree, spec und plan darein einchecken, go",
     "run": false
   },
   {
@@ -46,7 +51,7 @@
   },
   {
     "label": "migrate to bun",
-    "text": "hi ich möchte diesen Dienst umbauen. es soll bun anstelle von nodejs verwendet werden.\nhono mit zod openapi, pnpm, oxfmt, oxlint welche abhängigkeiten könnte man updaten oder entfernen oder\nersetzten? siehst du noch etwas was man mordernisieren könnte?",
+    "text": "Analysiere dieses Repository und erarbeite einen konkreten Plan zur Modernisierung des Dienstes.\n\nZielstack:\n- Bun statt Node.js als Runtime\n- Hono als HTTP-Framework\n- Zod mit OpenAPI-Integration für Validierung und API-Dokumentation\n- pnpm als Paketmanager\n- Oxfmt für Formatierung\n- Oxlint für statische Codeanalyse\nUntersuche zuerst Architektur, Abhängigkeiten, Tests, Scripts sowie Docker-, CI- und Deployment-Konfiguration.\n\nBeantworte anschließend:\n1. Welche Änderungen sind für die Migration erforderlich? Prüfe insbesondere Bun-Kompatibilität, verwendete Node.js-APIs und native Abhängigkeiten.\n2. Welche Abhängigkeiten sollten aktualisiert, entfernt oder ersetzt werden? Nenne konkrete Pakete, geeignete Versionen und begründe jede Empfehlung anhand ihrer Verwendung im Projekt.\n3. Wie lassen sich Validierung und OpenAPI-Dokumentation aus gemeinsamen Zod-Schemas ableiten?\n4. Welche zusätzlichen Modernisierungen bringen einen nachvollziehbaren Nutzen, etwa bei Tests, Fehlerbehandlung, Logging, Konfiguration oder Deployment?\n5. Welche Anpassungen benötigen package.json, Lockfile, Formatter-/Linter-Konfiguration und Git-Hooks?\nTrenne notwendige Änderungen von optionalen Verbesserungen. Bewerte Nutzen, Aufwand, Risiken und mögliche Breaking Changes. Prüfe aktuelle Versions- und Kompatibilitätsangaben anhand offizieller Quellen.\n\nErstelle einen schrittweisen Migrationsplan mit betroffenen Dateien und überprüfbaren Abnahmekriterien. Bestehende Funktionen und API-Verträge sollen erhalten bleiben; kennzeichne erforderliche Abweichungen ausdrücklich.\n\nÄndere zunächst keine Dateien. Analyse und Plan auf Deutsch, Code und Code-Kommentare auf Englisch.",
     "run": false
   }
 ]

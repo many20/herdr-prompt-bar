@@ -58,7 +58,7 @@ Wörtlicher Platzhalter: \${name}`
 
 Das Ergebnis enthält einfache Backticks, `C:\repo\projekt` und den unveränderten Platzhalter `${name}`. Die Konfiguration ist vertrauenswürdiger JavaScript-Code: keine Programme, Datei-/Netzwerkzugriffe, dynamischen Werte oder Template-Interpolation darin ausführen.
 
-Änderungen im Repo mit `bun run update-mod` übertragen. Herdr lädt das Modul ohne App-Neustart nach. Bei ungültigen direkt installierten Änderungen bleibt die letzte gültige Leiste erhalten; die Fehlermeldung steht in Herdrs Mod-Anzeige und `herdr-app status`. Gibt es noch keine gültige Version, wird der Mod als fehlerhaft gemeldet. Direkte Änderungen an der installierten Kopie werden beim nächsten Übertragen ersetzt.
+Änderungen im Repo mit `bun run update-mod` übertragen. Das Skript kopiert den Mod-Ordner ohne vorherige Katalogprüfung und überschreibt vorhandene Dateien. Herdr lädt das Modul ohne App-Neustart nach. Bei ungültigen direkt installierten Änderungen bleibt die letzte gültige Leiste erhalten; die Fehlermeldung steht in Herdrs Mod-Anzeige und `herdr-app status`. Gibt es noch keine gültige Version, wird der Mod als fehlerhaft gemeldet. Direkte Änderungen an der installierten Kopie werden beim nächsten Übertragen ersetzt.
 
 Die frühere `prompts.md` wurde verlustfrei migriert und wird nicht mehr gelesen. Eine noch vorhandene installierte Markdown-Datei ist keine aktive Datenquelle; es gibt keinen Markdown-Fallback. `{run}` im Label hat keine technische Bedeutung mehr.
 
@@ -80,20 +80,21 @@ bun run test
 
 | Script                  | Aufgabe                                                                                                    |
 | ----------------------- | ---------------------------------------------------------------------------------------------------------- |
-| `bun run fmt`           | Projektdateien mit Oxfmt formatieren                                                                       |
-| `bun run fmt:check`     | Formatierung ohne Dateiänderungen prüfen                                                                   |
+| `bun run format`        | Projektdateien mit Oxfmt formatieren                                                                       |
+| `bun run format:check`  | Formatierung ohne Dateiänderungen prüfen                                                                   |
 | `bun run lint`          | JavaScript unter `mods/`, `scripts/` und `tests/` mit Oxlint prüfen; Warnungen lassen den Aufruf scheitern |
 | `bun run lint:fix`      | Sichere automatische Lint-Korrekturen anwenden                                                             |
 | `bun run check:prompts` | JSDoc-Typen der Prompt-Konfiguration prüfen                                                                |
 | `bun run check`         | Format-, Lint- und JSDoc-Prüfung nacheinander ausführen                                                    |
 | `bun run test`          | Bun-Tests ausführen                                                                                        |
 
-Oxfmt und Oxlint sind ausschließlich Entwicklungsabhängigkeiten. Ihre CLI-Dateien werden direkt mit Bun gestartet, sodass keine aktive Node-Version erforderlich ist. Die Konfiguration liegt in `.oxfmtrc.json` und `.oxlintrc.json`. Generierte Typdateien, Cache-Verzeichnisse und das von pnpm verwaltete Lockfile werden von Oxfmt ausgenommen. Es wird kein Git-Hook eingerichtet.
+Oxfmt und Oxlint sind ausschließlich Entwicklungsabhängigkeiten. Die Scripts rufen `oxfmt`, `oxlint` und `tsc` direkt auf; `check` führt die Prüfungen mit pnpm aus. Die Konfiguration liegt in `.oxfmtrc.json` und `.oxlintrc.json`. Generierte Typdateien, Cache-Verzeichnisse und das von pnpm verwaltete Lockfile werden von Oxfmt ausgenommen. Es wird kein Git-Hook eingerichtet.
 
-TypeScript dient ausschließlich der JSDoc-Prüfung mit `jsconfig.prompts.json`; es entstehen keine Ausgabedateien. Herdr benötigt zur Laufzeit weder Bun, TypeScript noch npm-Pakete. Die Tests prüfen unter anderem den exakten Vergleich aller zehn migrierten Texte, Katalogfehler, Typfehler und Kopieren ohne Zieländerung bei ungültigen Daten.
+TypeScript dient ausschließlich der JSDoc-Prüfung mit `jsconfig.prompts.json`; es entstehen keine Ausgabedateien. Herdr benötigt zur Laufzeit weder Bun, TypeScript noch npm-Pakete. Die Tests prüfen unter anderem den exakten Vergleich der elf aktuellen Prompts mit einer festen Testreferenz, Katalogfehler, Typfehler und das Kopieren der Laufzeitdateien.
 
-Nur den Quellkatalog prüfen, ohne Installation:
+Entwicklungsprüfungen ohne Installation:
 
 ```sh
-bun scripts/update-mod.js --check
+pnpm run check
+pnpm test
 ```

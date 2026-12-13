@@ -1,4 +1,5 @@
 import { test, expect } from "bun:test";
+import { $ } from "bun";
 import { readFileSync, mkdtempSync, writeFileSync, readdirSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -6,13 +7,13 @@ import { fileURLToPath } from "node:url";
 import catalog from "../mods/prompt-bar/prompt-data.js";
 import { normalizeCatalog } from "../mods/prompt-bar/prompts.js";
 
-test("preserves the legacy prompt catalog", () => {
-  const legacy = JSON.parse(
-    readFileSync(new URL("./fixtures/legacy-prompts.json", import.meta.url), "utf8"),
+test("matches the reviewed prompt catalog", () => {
+  const expected = JSON.parse(
+    readFileSync(new URL("./fixtures/prompt-catalog.json", import.meta.url), "utf8"),
   );
   const items = normalizeCatalog(catalog);
   expect(items.map(({ label, text, action }) => ({ label, text, run: action === "run" }))).toEqual(
-    legacy,
+    expected,
   );
   expect(items.map(({ id }) => id)).toEqual([
     "improve-prompt",
@@ -20,6 +21,7 @@ test("preserves the legacy prompt catalog", () => {
     "spec",
     "plan",
     "native",
+    "subagent",
     "german",
     "git-status",
     "herdr-job",
@@ -48,7 +50,7 @@ test.each([
     "unknownField",
   ],
   ["invalid action", (source) => source.replace('action: "paste"', 'action: "execute"'), "execute"],
-])("type checks %s without emitting files", (_name, transform, diagnostic) => {
+])("type checks %s without emitting files", async (_name, transform, diagnostic) => {
   const directory = mkdtempSync(join(tmpdir(), "prompt-types-"));
   try {
     writeFileSync(join(directory, "prompt-data.js"), transform(configSource));
@@ -65,14 +67,10 @@ test.each([
         files: ["prompt-data.js"],
       }),
     );
-    const result = Bun.spawnSync([
-      process.execPath,
-      compiler,
-      "--project",
-      join(directory, "jsconfig.json"),
-      "--pretty",
-      "false",
-    ]);
+    const result =
+      await $`${process.execPath} ${compiler} --project ${join(directory, "jsconfig.json")} --pretty false`
+        .quiet()
+        .nothrow();
     const output = result.stdout.toString() + result.stderr.toString();
     if (diagnostic) {
       expect(result.exitCode).not.toBe(0);
