@@ -3,6 +3,10 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "check:prompts": "bun ./node_modules/typescript/bin/tsc --project jsconfig.prompts.json",
     "update-mod": "bun scripts/update-mod.js"
+  },
+  "devDependencies": {
+    "typescript": "7.0.2"
   }
 }
