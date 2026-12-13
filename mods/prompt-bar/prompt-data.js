@@ -49,6 +49,57 @@ Füge keine Erklärungen oder Meta-Kommentare um den Prompt herum hinzu.
 Ändere noch nichts.`,
         },
         {
+          id: "german",
+          label: "deutsch",
+          action: "paste",
+          text: `Code und Kommentare auf englisch. chat, spec und plan auf deutsch.`,
+        },
+        {
+          id: "handover",
+          label: "handover",
+          action: "paste",
+          text: `Erstelle eine Übergabe für einen neuen Chat, damit ich dort nahtlos weiterarbeiten kann. Halte fest:
+- Ziel und aktueller Stand
+- Anforderungen und Einschränkungen
+- Getroffene Entscheidungen mit Begründung
+- Bereits erledigte Arbeiten und relevante Ergebnisse
+- Offene Fragen, bekannte Probleme und nächste Schritte
+- Wichtige Dateien, Links und technische Details
+Verwende den gesamten bisherigen Verlauf. Kennzeichne Unsicherheiten und überholte Ansätze. Formuliere die Übergabe so, dass der neue Chat ohne den ursprünglichen Verlauf weiterarbeiten kann. Füge am Ende einen konkreten Arbeitsauftrag für den nächsten Schritt hinzu.`,
+        },
+        {
+          id: "herdr-job",
+          label: "herdr job",
+          action: "paste",
+          text: `Starte für die oben genannte TODO-ID eine Brainstorming-Sitzung:
+
+1. Suche in TODO.md im Repo-Root den Eintrag "- [ ] <ID> ..." und nimm ihn
+   mit allen eingerückten Unterpunkten wörtlich. Gibt es die ID nicht oder ist
+   sie schon abgehakt, brich ab und sag es mir.
+2. Starte mit hc eine neue Claude-Sitzung im Repo-Root:
+   hc run --bg --name <id-kleingeschrieben> --cwd "<Repo-Root>" --outlive-parent claude
+3. Schicke ihr mit hc send diesen Prompt, wobei <EINTRAG> der kopierte Eintrag ist:
+
+   /brainstorming
+
+   Aufgabe aus TODO.md (<ID>):
+
+   <EINTRAG>
+
+   Arbeite diesen Punkt im Brainstorming mit mir aus und schreib am Ende
+   die Spec. Noch keinen Code schreiben. Wenn die Spec steht, ergänze den
+   Eintrag in TODO.md um " - Spec: <Pfad>" und ändere sonst nichts an der Datei.
+
+4. Prüfe mit hc read, ob der Prompt angekommen ist und die Sitzung arbeitet.
+   Antworte mir dann nur mit dem Sitzungsnamen und "hc attach <name>".`,
+        },
+      ],
+    },
+    {
+      id: "spec-driven-dev",
+      label: "Spec Driven Dev",
+      prompts: [
+        {
           id: "brainstorming",
           label: "brainstorming",
           action: "paste",
@@ -78,57 +129,12 @@ Füge keine Erklärungen oder Meta-Kommentare um den Prompt herum hinzu.
           action: "paste",
           text: `subagent driven umsetzten, eigener branch und worktree, spec und plan darein einchecken, go`,
         },
-        {
-          id: "german",
-          label: "deutsch",
-          action: "paste",
-          text: `Code und Kommentare auf englisch. chat, spec und plan auf deutsch.`,
-        },
-        {
-          id: "git-status",
-          label: "git status",
-          action: "run",
-          text: `git status`,
-        },
-        {
-          id: "herdr-job",
-          label: "herdr job",
-          action: "paste",
-          text: `Starte für die oben genannte TODO-ID eine Brainstorming-Sitzung:
-
-1. Suche in TODO.md im Repo-Root den Eintrag "- [ ] <ID> ..." und nimm ihn
-   mit allen eingerückten Unterpunkten wörtlich. Gibt es die ID nicht oder ist
-   sie schon abgehakt, brich ab und sag es mir.
-2. Starte mit hc eine neue Claude-Sitzung im Repo-Root:
-   hc run --bg --name <id-kleingeschrieben> --cwd "<Repo-Root>" --outlive-parent claude
-3. Schicke ihr mit hc send diesen Prompt, wobei <EINTRAG> der kopierte Eintrag ist:
-
-   /brainstorming
-
-   Aufgabe aus TODO.md (<ID>):
-
-   <EINTRAG>
-
-   Arbeite diesen Punkt im Brainstorming mit mir aus und schreib am Ende
-   die Spec. Noch keinen Code schreiben. Wenn die Spec steht, ergänze den
-   Eintrag in TODO.md um " - Spec: <Pfad>" und ändere sonst nichts an der Datei.
-
-4. Prüfe mit hc read, ob der Prompt angekommen ist und die Sitzung arbeitet.
-   Antworte mir dann nur mit dem Sitzungsnamen und "hc attach <name>".`,
-        },
-        {
-          id: "handover",
-          label: "handover",
-          action: "paste",
-          text: `Erstelle eine Übergabe für einen neuen Chat, damit ich dort nahtlos weiterarbeiten kann. Halte fest:
-- Ziel und aktueller Stand
-- Anforderungen und Einschränkungen
-- Getroffene Entscheidungen mit Begründung
-- Bereits erledigte Arbeiten und relevante Ergebnisse
-- Offene Fragen, bekannte Probleme und nächste Schritte
-- Wichtige Dateien, Links und technische Details
-Verwende den gesamten bisherigen Verlauf. Kennzeichne Unsicherheiten und überholte Ansätze. Formuliere die Übergabe so, dass der neue Chat ohne den ursprünglichen Verlauf weiterarbeiten kann. Füge am Ende einen konkreten Arbeitsauftrag für den nächsten Schritt hinzu.`,
-        },
+      ],
+    },
+    {
+      id: "rework",
+      label: "Rework",
+      prompts: [
         {
           id: "migrate-to-bun",
           label: "migrate to bun",
@@ -155,6 +161,90 @@ Trenne notwendige Änderungen von optionalen Verbesserungen. Bewerte Nutzen, Auf
 Erstelle einen schrittweisen Migrationsplan mit betroffenen Dateien und überprüfbaren Abnahmekriterien. Bestehende Funktionen und API-Verträge sollen erhalten bleiben; kennzeichne erforderliche Abweichungen ausdrücklich.
 
 Ändere zunächst keine Dateien. Analyse und Plan auf Deutsch, Code und Code-Kommentare auf Englisch.`,
+        },
+        {
+          id: "optimize",
+          label: "Optimierung",
+          action: "paste",
+          text: "Analysiere das Projekt auf konkrete Optimierungsmöglichkeiten. Begründe Nutzen und Aufwand anhand des Codes. Ändere zunächst keine Dateien.",
+        },
+        {
+          id: "update-deps",
+          label: "Deps updaten",
+          action: "paste",
+          text: "Prüfe die Abhängigkeiten und erstelle einen Aktualisierungsplan mit Risiken und Breaking Changes. Ändere zunächst keine Dateien.",
+        },
+        {
+          id: "optimize-docker-build",
+          label: "Docker-Build",
+          action: "paste",
+          text: "Analysiere den Docker-Build auf Build-Zeit, Cache-Nutzung und Image-Größe. Schlage konkrete Verbesserungen vor. Ändere zunächst keine Dateien.",
+        },
+        {
+          id: "optimize-deployment",
+          label: "Deployment",
+          action: "paste",
+          text: "Analysiere das Deployment und schlage Verbesserungen für Zuverlässigkeit, Dauer und Rollback vor. Ändere zunächst keine Dateien.",
+        },
+      ],
+    },
+    {
+      id: "testing",
+      label: "Testing",
+      prompts: [
+        {
+          id: "e2e-playwright",
+          label: "E2E · Playwright",
+          action: "paste",
+          text: "Analysiere die wichtigsten Benutzerabläufe und schlage sinnvolle E2E-Tests mit Playwright vor. Ändere zunächst keine Dateien.",
+        },
+        {
+          id: "unit-tests",
+          label: "Unit Tests",
+          action: "paste",
+          text: "Prüfe die bestehende Testabdeckung und identifiziere die wichtigsten fehlenden Unit Tests. Ändere zunächst keine Dateien.",
+        },
+      ],
+    },
+    {
+      id: "ai-factory",
+      label: "AI Factory",
+      prompts: [
+        {
+          id: "design-workflow",
+          label: "Workflow entwerfen",
+          action: "paste",
+          text: "Erarbeite mit mir einen wiederholbaren KI-Workflow für diese Aufgabe. Kläre zuerst Ziel und Qualitätskriterien.",
+        },
+        {
+          id: "break-down-tasks",
+          label: "Aufgaben zerlegen",
+          action: "paste",
+          text: "Zerlege die Aufgabe in klar abgegrenzte Arbeitspakete mit Abhängigkeiten und Abnahmekriterien. Ändere noch nichts.",
+        },
+        {
+          id: "review-quality",
+          label: "Qualität prüfen",
+          action: "paste",
+          text: "Prüfe das Arbeitsergebnis gegen die vereinbarten Anforderungen und benenne konkrete Lücken. Ändere noch nichts.",
+        },
+      ],
+    },
+    {
+      id: "cli",
+      label: "CLI",
+      prompts: [
+        {
+          id: "git-status",
+          label: "git status",
+          action: "run",
+          text: `git status`,
+        },
+        {
+          id: "design-cli",
+          label: "CLI entwerfen",
+          action: "paste",
+          text: "Entwirf eine CLI für diese Aufgabe mit verständlichen Befehlen, Optionen und Hilfetexten. Ändere zunächst keine Dateien.",
         },
       ],
     },

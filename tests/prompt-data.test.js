@@ -7,15 +7,12 @@ import { fileURLToPath } from "node:url";
 import catalog from "../mods/prompt-bar/prompt-data.js";
 import { normalizeCatalog } from "../mods/prompt-bar/prompts.js";
 
-test("matches the reviewed prompt catalog", () => {
+test("preserves the reviewed prompts by ID", () => {
   const expected = JSON.parse(
     readFileSync(new URL("./fixtures/prompt-catalog.json", import.meta.url), "utf8"),
   );
   const items = normalizeCatalog(catalog);
-  expect(items.map(({ label, text, action }) => ({ label, text, run: action === "run" }))).toEqual(
-    expected,
-  );
-  expect(items.map(({ id }) => id)).toEqual([
+  const originalIds = [
     "improve-prompt",
     "brainstorming",
     "spec",
@@ -27,10 +24,44 @@ test("matches the reviewed prompt catalog", () => {
     "herdr-job",
     "handover",
     "migrate-to-bun",
-  ]);
+  ];
+  expect(originalIds).toHaveLength(expected.length);
+  for (const [index, id] of originalIds.entries()) {
+    const matches = items.filter((item) => item.id === id);
+    expect(matches).toHaveLength(1);
+    const { label, text, action } = matches[0];
+    expect({ label, text, run: action === "run" }).toEqual(expected[index]);
+  }
+});
+
+test("includes the new paste prompts in the configured categories", () => {
+  const items = normalizeCatalog(catalog);
+  expect(items).toHaveLength(21);
   expect(catalog.groups.map(({ id, label }) => ({ id, label }))).toEqual([
     { id: "general", label: "Allgemein" },
+    { id: "spec-driven-dev", label: "Spec Driven Dev" },
+    { id: "rework", label: "Rework" },
+    { id: "testing", label: "Testing" },
+    { id: "ai-factory", label: "AI Factory" },
+    { id: "cli", label: "CLI" },
   ]);
+  expect(catalog.groups.map(({ prompts }) => prompts.length)).toEqual([4, 5, 5, 2, 3, 2]);
+  for (const id of [
+    "optimize",
+    "update-deps",
+    "optimize-docker-build",
+    "optimize-deployment",
+    "e2e-playwright",
+    "unit-tests",
+    "design-workflow",
+    "break-down-tasks",
+    "review-quality",
+    "design-cli",
+  ]) {
+    const matches = items.filter((item) => item.id === id);
+    expect(matches).toHaveLength(1);
+    expect(matches[0].action).toBe("paste");
+  }
 });
 
 const configSource = readFileSync(
