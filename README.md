@@ -10,9 +10,11 @@ Herdr Desktop einmal starten und Bun installieren. Dann aus dem Repo-Root ausfü
 bun run update-mod
 ```
 
-Das Skript prüft die tatsächlich vorhandene `prompt-data.js`, ihren ES-Modul-Default-Export und den Katalog in einem frischen Bun-Prozess, bevor es den Inhalt von `mods/prompt-bar/` nach `~/.config/herdr-app/mods/prompt-bar/` kopiert. Bei Syntax-, Import- oder Datenfehlern endet es mit Fehlercode und verändert die installierten Dateien nicht. Eine TypeScript-Nachbardatei oder ein CommonJS-Export wird nicht als Ersatz akzeptiert. Unbekannte Kommandozeilenargumente führen zu einem Fehler statt einer Installation. Die Dateikopie selbst ist kein atomarer Austausch.
+Das Skript kopiert die Laufzeitdateien ohne vorherige Katalogprüfung und überschreibt vorhandene Dateien. Unbekannte Argumente werden abgewiesen; einen `--check`-Modus gibt es nicht. Prüfe den Katalog vor der Übertragung mit den Entwicklungsprüfungen.
 
 Danach mit `herdr-app check <herdr-home>/mods/prompt-bar` und `herdr-app status` prüfen. Das Layout muss den Mod einbinden; unser [Estro-Layout](layouts/estro.json) enthält den Block bereits. Die vollständige Installation einschließlich der Better-Mods und manueller Übertragung in ein abweichendes `HERDR_APP_HOME` steht in [MODS.md](MODS.md). Das Kopierskript verwendet derzeit den Standardpfad.
+
+Die Leiste benötigt 72 logische Pixel (zwei Zeilen à 36). Beide Repo-Layouts enthalten diese Höhe. `bun run update-mod` kopiert keine Layouts: Ein installiertes Layout mit 36 Pixeln muss gesondert angepasst oder durch eine sichere Kopie des aktualisierten Layouts ersetzt werden. Estro zeigt die Leiste über der Statusleiste; das ältere Layout behält seine Einbettung auf Wurzelebene.
 
 ## Prompts
 
@@ -44,8 +46,8 @@ export default catalog;
 
 - Alle Felder sind erforderlich; unbekannte Felder werden abgewiesen. `action` ist ausschließlich `paste` oder `run`.
 - IDs bestehen aus Kleinbuchstaben, Ziffern und einzelnen trennenden Bindestrichen, beginnend mit einem Buchstaben. Gruppen-IDs sind unter Gruppen eindeutig; Prompt-IDs über alle Gruppen hinweg. Beim Umbenennen oder Verschieben eines Prompts bleibt seine ID bestehen.
-- Reihenfolge: Gruppenreihenfolge, darin Prompt-Reihenfolge. Die Leiste bleibt zunächst flach; Kategorien-Navigation ist eine separate Erweiterung. Die bisherigen zehn Prompts stehen in `general`.
-- Labels und Texte müssen mindestens ein Zeichen außer Leerraum enthalten. Leere Gruppen und `groups: []` sind erlaubt; ohne Prompts erscheint `No prompts configured`.
+- Unten stehen die Kategorien in Dateireihenfolge mit ihrer Prompt-Anzahl; darüber die Prompts der aktiven Kategorie. Beide Zeilen scrollen unabhängig horizontal. Neue Kategorien werden allein in `prompt-data.js` ergänzt.
+- Labels und Texte müssen mindestens ein Zeichen außer Leerraum enthalten. Leere Gruppen und `groups: []` sind erlaubt. Eine leere aktive Kategorie zeigt `No prompts in this category`; ohne Prompts im gesamten Katalog erscheint `No prompts configured`. Vorhandene Kategorien bleiben sichtbar.
 - Text wird nicht getrimmt oder automatisch ausgerückt; nur CRLF wird auf LF vereinheitlicht. Einrückung innerhalb eines Template-Literals gehört zum Prompt. Auch `# `-Überschriften sind normaler Text.
 
 Backticks, wörtliche Backslashes und die Zeichenfolge `${` müssen in einem Template-Literal maskiert werden:
@@ -63,6 +65,8 @@ Das Ergebnis enthält einfache Backticks, `C:\repo\projekt` und den unverändert
 Die frühere `prompts.md` wurde verlustfrei migriert und wird nicht mehr gelesen. Eine noch vorhandene installierte Markdown-Datei ist keine aktive Datenquelle; es gibt keinen Markdown-Fallback. `{run}` im Label hat keine technische Bedeutung mehr.
 
 ## Verhalten
+
+- Beim Start ist die erste nicht leere Kategorie aktiv, sonst die erste vorhandene. Die Auswahl bleibt nach Prompt-Klicks erhalten und gilt für die Lebensdauer der View. Kategorie-Klicks verändern keinen Terminalentwurf und senden nichts. Der aktive Tab verwendet neutrale Theme-Farben.
 
 - **`action: "paste"`:** Nur wenn ein Agent fokussiert ist. Ein Klick legt den Prompt mit einer Leerzeile davor in die Zwischenablage, fügt ihn per `terminal.paste` ein (ohne Abschicken) und stellt danach den vorherigen Inhalt der Zwischenablage wieder her. Nur Text wird wiederhergestellt; lag ein Bild oder nichts darin, bleibt der Prompt in der Zwischenablage. In normalen Shells passiert nichts.
 - **`action: "run"`:** Der Button zeigt `▶` und schickt den Text mit Enter an das fokussierte Terminal (`hc send`). In einer Shell läuft das Skript, in einem Agenten wird der Prompt abgeschickt. Die Zwischenablage bleibt unberührt. Steht dort noch ein unfertiger Entwurf, wartet Herdr bis zu 60 s. Fehler erscheinen als Benachrichtigung.
