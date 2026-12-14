@@ -1,13 +1,19 @@
 // Prompt bar: buttons that paste stored prompts into the focused terminal without submitting,
-// or run `{run}` prompts there (text plus Enter).
+// or run prompts with action "run" there (text plus Enter).
 
 import { View, div } from "gpui-kit";
-import { h_flex } from "gpui-base";
+import { h_flex, v_flex } from "gpui-base";
 import { agents, focused, hc, notify, run, theme } from "herdr";
-import { createInserter, createRunner, focusTarget, normalizeCatalog } from "./prompts.js";
+import {
+  createInserter,
+  createRunner,
+  focusTarget,
+  normalizeGroups,
+  selectGroup,
+} from "./prompts.js";
 import catalog from "./prompt-data.js";
 
-const ITEMS = normalizeCatalog(catalog);
+const GROUPS = normalizeGroups(catalog);
 
 const RUN_IO = {
   terminal: () => focusTarget(focused()),
@@ -17,9 +23,18 @@ const RUN_IO = {
 
 export default class PromptBar extends View {
   init() {
-    this.items = ITEMS;
+    this.groups = GROUPS;
+    this.activeGroupId = selectGroup(this.groups, null)?.id ?? null;
+    this.categoryRevision = 0;
     this.insert = createInserter();
     this.runPrompt = createRunner();
+  }
+
+  selectCategory(groupId, cx) {
+    if (groupId === this.activeGroupId || !this.groups.some(({ id }) => id === groupId)) return;
+    this.activeGroupId = groupId;
+    this.categoryRevision++;
+    cx.notify();
   }
 
   // terminal.paste is the only non-submitting insert, so the prompt goes through the clipboard.
@@ -51,29 +66,45 @@ export default class PromptBar extends View {
 
   render() {
     const t = theme();
-    const bar = h_flex()
-      .id("prompt-bar")
-      .size_full()
-      .px(12)
-      .gap(8)
-      .items_center()
-      .overflow_x_scroll()
-      .bg(t.surface)
+    const active = selectGroup(this.groups, this.activeGroupId);
+    this.activeGroupId = active?.id ?? null;
+    const row = (id) =>
+      h_flex().id(id).h(36).flex_none().px(12).gap(8).items_center().overflow_x_scroll();
+    const bar = v_flex().id("prompt-bar").size_full().bg(t.surface).text_size(12);
+    const prompts = row(`prompt-row-${active?.id ?? "none"}-${this.categoryRevision}`)
       .border_t(1)
-      .border_color(t.border)
-      .text_size(12);
-    if (!this.items.length)
-      return bar.child(div().text_color(t.dim).child("No prompts configured"));
-    return bar.children(
-      this.items.map((item) =>
-        item.action === "run"
-          ? this.button(t, `prompt-${item.id}`, "▶ " + item.label, (_, cx) =>
-              cx.spawn(() => this.runPrompt(item.text, RUN_IO)),
-            )
-          : this.button(t, `prompt-${item.id}`, item.label, (_, cx) =>
-              cx.spawn((cx) => this.insert(item.text, this.io(cx))),
-            ),
-      ),
+      .border_color(t.border);
+    if (!active?.prompts.length) {
+      const message = this.groups.some(({ prompts }) => prompts.length)
+        ? "No prompts in this category"
+        : "No prompts configured";
+      prompts.child(div().text_color(t.dim).child(message));
+    } else
+      prompts.children(
+        active.prompts.map((item) =>
+          item.action === "run"
+            ? this.button(t, `prompt-${item.id}`, "▶ " + item.label, (_, cx) =>
+                cx.spawn(() => this.runPrompt(item.text, RUN_IO)),
+              )
+            : this.button(t, `prompt-${item.id}`, item.label, (_, cx) =>
+                cx.spawn((cx) => this.insert(item.text, this.io(cx))),
+              ),
+        ),
+      );
+    const categories = row("prompt-categories").border_t(1).border_color(t.border);
+    categories.children(
+      this.groups.map((group) => {
+        const button = this.button(
+          t,
+          `category-${group.id}`,
+          `${group.label}  ${group.prompts.length}`,
+          (_, cx) => this.selectCategory(group.id, cx),
+        );
+        button.border_1().border_color(group.id === active?.id ? t.border : t.surface);
+        if (group.id === active?.id) button.bg(t.hover).text_color(t.foreground);
+        return button;
+      }),
     );
+    return bar.children([prompts, categories]);
   }
 }
