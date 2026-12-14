@@ -13,3 +13,5 @@
     - [ ] unit tests
   - [ ] ai factory
   - [ ] cli
+
+- [ ] timer der nach 5h weiter an den chat sendet
