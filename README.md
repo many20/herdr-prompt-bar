@@ -16,6 +16,16 @@ Danach mit `herdr-app check <herdr-home>/mods/prompt-bar` und `herdr-app status`
 
 Die Leiste benötigt 72 logische Pixel (zwei Zeilen à 36). Beide Repo-Layouts enthalten diese Höhe. `bun run update-mod` kopiert keine Layouts: Ein installiertes Layout mit 36 Pixeln muss gesondert angepasst oder durch eine sichere Kopie des aktualisierten Layouts ersetzt werden. Estro zeigt die Leiste über der Statusleiste; das ältere Layout behält seine Einbettung auf Wurzelebene.
 
+### Layout separat aktualisieren
+
+```sh
+pnpm run update-layout
+```
+
+Überträgt `layouts/estro.json` nach `~/.config/herdr-app/layouts/estro.json`. `HERDR_APP_HOME` wird berücksichtigt. Das vollständige Estro-Layout wird ersetzt, einschließlich lokaler Anpassungen; die bisherige Datei wird vorher unverändert unter `estro.json.backup-<ID>` gesichert. Identische Dateien werden übersprungen. Ungültiges Quell-JSON wird vor Änderungen abgewiesen; die neue Datei wird über eine temporäre Datei ausgetauscht.
+
+Ein aktives Estro-Layout lädt die Änderung automatisch. Ist ein anderes Layout aktiv, wechsle anschließend mit `herdr-app do layout.switch --name estro`. Das Kommando wechselt das Layout nicht selbst und verändert keine Mods. `pnpm run update-mod` aktualisiert weiterhin ausschließlich die Mod-Dateien.
+
 ## Prompts
 
 Alle Typbeschreibungen, Gruppen und Texte stehen gemeinsam in [mods/prompt-bar/prompt-data.js](mods/prompt-bar/prompt-data.js). Die JSDoc-Typen stehen bereits am Dateianfang; bearbeitet wird das exportierte Objekt:

@@ -10,7 +10,8 @@
     "lint:fix": "oxlint --fix mods scripts tests",
     "check": "pnpm run format:check && pnpm run lint && pnpm run check:prompts",
     "check:prompts": "tsc --project jsconfig.prompts.json",
-    "update-mod": "bun scripts/update-mod.js"
+    "update-mod": "bun scripts/update-mod.js",
+    "update-layout": "bun scripts/update-layout.js"
   },
   "devDependencies": {
     "oxfmt": "^0.82.0",

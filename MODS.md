@@ -175,6 +175,8 @@ Berichte abschließend die installierten Versionen, den aktiven Layoutnamen, den
 
 ## Spätere Änderungen
 
+`pnpm run update-layout` überträgt das vollständige Repo-Estro-Layout, berücksichtigt `HERDR_APP_HOME` und sichert eine vorhandene Datei als `estro.json.backup-<ID>`. Dabei werden lokale Layout-Anpassungen durch die Repo-Version ersetzt. Das aktive Layout wird nicht gewechselt; bei Bedarf anschließend `herdr-app do layout.switch --name estro` ausführen. Mod-Dateien werden weiterhin separat mit `pnpm run update-mod` übertragen.
+
 Prompts und ihre JSDoc-Typen stehen gemeinsam in `mods/prompt-bar/prompt-data.js`. Der Katalog enthält Gruppen und Prompts mit stabilen IDs, Labels, Text und `action: "paste"` oder `action: "run"`. Die Kategorien stehen unten, ihre Prompts darüber, jeweils in Dateireihenfolge. Beide Zeilen scrollen unabhängig. Die Auswahl bleibt während der View-Lebensdauer erhalten. Aktive Tabs verwenden neutrale Theme-Farben. Die Leiste benötigt 72 logische Pixel; bei bestehenden Installationen muss die Layouthöhe separat aktualisiert werden, weil das Kopierskript keine Layouts überträgt. Leere Kataloge zeigen `No prompts configured`. Format, Maskierung und Einrückung sind in [README.md](README.md) erklärt.
 
 Bei Standard-Konfigurationspfad kopiert `bun run update-mod` den gesamten Mod-Ordner ohne Katalogprüfung; das Skript berücksichtigt `HERDR_APP_HOME` derzeit nicht. Bei abweichendem Pfad verwende die expliziten Kopierschritte oben. `pnpm run check` und `pnpm test` führen nach Installation der Entwicklungsabhängigkeiten die separaten Entwicklungsprüfungen aus.
