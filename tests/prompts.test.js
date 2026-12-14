@@ -1,6 +1,8 @@
 import { test, expect } from "bun:test";
 import {
   normalizeCatalog,
+  normalizeGroups,
+  selectGroup,
   blockText,
   createInserter,
   createRunner,
@@ -18,6 +20,45 @@ function catalogFixture() {
     ],
   };
 }
+
+test("preserves normalized groups and flat compatibility without mutation", () => {
+  const source = catalogFixture();
+  source.groups[0].prompts[0].text = "\r\nText\r\n";
+  source.groups.push({ id: "empty", label: "Empty", prompts: [] });
+  const before = structuredClone(source);
+  const groups = normalizeGroups(source);
+  expect(groups.map(({ id }) => id)).toEqual(["general", "empty"]);
+  expect(groups[0].prompts[0].text).toBe("\nText\n");
+  expect(groups[1].prompts).toEqual([]);
+  expect(normalizeCatalog(source)).toEqual(groups.flatMap(({ prompts }) => prompts));
+  expect(groups[0]).not.toBe(source.groups[0]);
+  expect(groups[0].prompts[0]).not.toBe(source.groups[0].prompts[0]);
+  expect(source).toEqual(before);
+});
+
+test("selects stable group IDs with empty and removed group fallbacks", () => {
+  const empty = { id: "empty", label: "Empty", prompts: [] };
+  const full = catalogFixture().groups[0];
+  expect(selectGroup([empty, full], null)?.id).toBe("general");
+  expect(selectGroup([empty, full], "empty")?.id).toBe("empty");
+  expect(selectGroup([full, empty], "empty")?.id).toBe("empty");
+  expect(selectGroup([empty, full], "removed")?.id).toBe("general");
+  expect(selectGroup([empty], null)?.id).toBe("empty");
+  expect(selectGroup([], null)).toBeNull();
+  expect(selectGroup([{ ...full, label: "Renamed" }, empty], "general")?.label).toBe("Renamed");
+});
+
+test("grouped validation rejects invalid later prompts and duplicate IDs", () => {
+  const source = catalogFixture();
+  source.groups.push({
+    id: "other",
+    label: "Other",
+    prompts: [{ ...source.groups[0].prompts[0] }],
+  });
+  expect(() => normalizeGroups(source)).toThrow("groups[1].prompts[0].id");
+  source.groups[1].prompts[0] = { id: "b", label: "B", action: "execute", text: "Text" };
+  expect(() => normalizeGroups(source)).toThrow("groups[1].prompts[0].action");
+});
 
 test("normalizes groups without changing text or input", () => {
   const catalog = catalogFixture();

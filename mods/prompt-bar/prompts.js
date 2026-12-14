@@ -1,7 +1,7 @@
 // Pure helpers for the prompt bar; no "herdr" import so they run under `bun test`.
 
-/** Validate the entire catalog before publishing a flat list, without mutating its data. */
-export function normalizeCatalog(value) {
+/** Validate the entire catalog and preserve groups without mutating its data. */
+export function normalizeGroups(value) {
   const fail = (path, message) => {
     throw new Error(`${path || "catalog"}: ${message}`);
   };
@@ -37,6 +37,7 @@ export function normalizeCatalog(value) {
     identifier(group.id, `${path}.id`, groupIds);
     text(group.label, `${path}.label`);
     if (!Array.isArray(group.prompts)) fail(`${path}.prompts`, "expected an array");
+    const prompts = [];
     for (const [promptIndex, prompt] of group.prompts.entries()) {
       const promptPath = `${path}.prompts[${promptIndex}]`;
       object(prompt, promptPath, ["id", "label", "action", "text"]);
@@ -45,15 +46,31 @@ export function normalizeCatalog(value) {
       if (prompt.action !== "paste" && prompt.action !== "run")
         fail(`${promptPath}.action`, 'expected "paste" or "run"');
       text(prompt.text, `${promptPath}.text`);
-      result.push({
+      prompts.push({
         id: prompt.id,
         label: prompt.label,
         action: prompt.action,
         text: prompt.text.replace(/\r\n/g, "\n"),
       });
     }
+    result.push({ id: group.id, label: group.label, prompts });
   }
   return result;
+}
+
+/** Keep the flat catalog interface for existing consumers. */
+export function normalizeCatalog(value) {
+  return normalizeGroups(value).flatMap(({ prompts }) => prompts);
+}
+
+/** Preserve an existing selection, otherwise choose the first useful group. */
+export function selectGroup(groups, activeId) {
+  return (
+    groups.find(({ id }) => id === activeId) ??
+    groups.find(({ prompts }) => prompts.length) ??
+    groups[0] ??
+    null
+  );
 }
 
 /** The terminal that receives terminal commands: a terminal.show replacement wins over the pane's own. */
