@@ -11,7 +11,8 @@
     "check": "pnpm run format:check && pnpm run lint && pnpm run check:prompts",
     "check:prompts": "tsc --project jsconfig.prompts.json",
     "update-mod": "bun scripts/update-mod.js",
-    "update-layout": "bun scripts/update-layout.js"
+    "update-layout": "bun scripts/update-layout.js",
+    "update": "pnpm run update-mod && pnpm run update-layout"
   },
   "devDependencies": {
     "oxfmt": "^0.82.0",
