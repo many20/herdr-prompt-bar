@@ -93,6 +93,24 @@ Verwende den gesamten bisherigen Verlauf. Kennzeichne Unsicherheiten und überho
 4. Prüfe mit hc read, ob der Prompt angekommen ist und die Sitzung arbeitet.
    Antworte mir dann nur mit dem Sitzungsnamen und "hc attach <name>".`,
         },
+        {
+          id: "herdr-job-übergabe",
+          label: "herdr job-übergabe",
+          action: "paste",
+          text: `
+  1. Starte mit hc eine neue Codex-Sitzung im Repo-Root:
+
+     hc run --bg --name <id-kleingeschrieben> --cwd "<Repo-Root>" --outlive-parent codex
+
+  2. Schicke ihr mit hc send diesen Prompt, wobei <SPEC> der Pfad zu der hier erarbeiteten spec ist und <PLAN> der Pfad des hier erarbeiteten
+  Plans ist:
+
+     Schau dir <SPEC> und <PLAN> an
+     native umsetzten, eigener branch und worktree, spec und plan darein einchecken, go
+
+  3. Prüfe mit hc read, ob der Prompt angekommen ist und die Sitzung arbeitet.
+     Antworte mir dann nur mit dem Sitzungsnamen und "hc attach <name>".`,
+        },
       ],
     },
     {
