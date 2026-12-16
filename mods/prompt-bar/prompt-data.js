@@ -49,6 +49,28 @@ Füge keine Erklärungen oder Meta-Kommentare um den Prompt herum hinzu.
 Ändere noch nichts.`,
         },
         {
+          id: "triage",
+          label: "triage",
+          action: "paste",
+          text: `Zerlege das oben genannte Feature in einzelne, nacheinander umsetzbare Schritte.
+
+1. Sieh dir zuerst den betroffenen Code an und kläre, was es schon gibt. Stelle Rückfragen nur, wenn die Antwort die Aufteilung ändert.
+2. Schneide die Schritte so, dass jeder für sich umsetzbar, testbar und mergebar ist und das Projekt danach weiter funktioniert. Teile nach nutzbarem Verhalten auf, nicht nach technischen Schichten. In der Regel 2–6 Schritte, keine Kleinstaufgaben.
+3. Beschreibe jeden Schritt so, dass ein neuer Chat ihn ohne weiteren Kontext umsetzen kann. Gib jeweils an:
+   - ID und kurzer Titel
+   - Ziel: was danach funktioniert
+   - Betroffene Dateien oder Bereiche
+   - Abhängigkeiten von anderen Schritten
+   - Abnahmekriterien
+   - Größe: S, M oder L (L weiter aufteilen)
+4. Sortiere nach Abhängigkeit, dann nach Nutzen und Risiko. Markiere, was parallel laufen kann und was für eine erste Version entfallen kann.
+5. Nenne zum Schluss offene Fragen und den Schritt, mit dem du anfangen würdest.
+
+Erfinde keine Anforderungen dazu. Nenne, was nicht dazugehört.
+Ist das Feature klein genug für einen einzigen Schritt, sag das, statt es künstlich aufzuteilen.
+Ändere noch nichts.`,
+        },
+        {
           id: "german",
           label: "deutsch",
           action: "paste",
@@ -94,7 +116,7 @@ Verwende den gesamten bisherigen Verlauf. Kennzeichne Unsicherheiten und überho
    Antworte mir dann nur mit dem Sitzungsnamen und "hc attach <name>".`,
         },
         {
-          id: "herdr-job-übergabe",
+          id: "herdr-job-uebergabe",
           label: "herdr job-übergabe",
           action: "paste",
           text: `
@@ -146,6 +168,12 @@ Verwende den gesamten bisherigen Verlauf. Kennzeichne Unsicherheiten und überho
           label: "subagent",
           action: "paste",
           text: `subagent driven umsetzten, eigener branch und worktree, spec und plan darein einchecken, go`,
+        },
+        {
+          id: "mergen",
+          label: "mergen",
+          action: "paste",
+          text: `mergen und aufräumen`,
         },
       ],
     },

@@ -36,7 +36,7 @@ test("preserves the reviewed prompts by ID", () => {
 
 test("includes the new paste prompts in the configured categories", () => {
   const items = normalizeCatalog(catalog);
-  expect(items).toHaveLength(21);
+  expect(items).toHaveLength(24);
   expect(catalog.groups.map(({ id, label }) => ({ id, label }))).toEqual([
     { id: "general", label: "Allgemein" },
     { id: "spec-driven-dev", label: "Spec Driven Dev" },
@@ -45,7 +45,7 @@ test("includes the new paste prompts in the configured categories", () => {
     { id: "ai-factory", label: "AI Factory" },
     { id: "cli", label: "CLI" },
   ]);
-  expect(catalog.groups.map(({ prompts }) => prompts.length)).toEqual([4, 5, 5, 2, 3, 2]);
+  expect(catalog.groups.map(({ prompts }) => prompts.length)).toEqual([6, 6, 5, 2, 3, 2]);
   for (const id of [
     "optimize",
     "update-deps",
