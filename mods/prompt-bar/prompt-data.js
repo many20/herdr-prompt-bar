@@ -36,11 +36,12 @@ const catalog = {
 Anweisungen:
 
 1. Erweitere vage Anfragen zu konkreten, umsetzbaren Anweisungen
-2. Ergänze relevanten Kontext aus der Aufgabe und den Namen der geänderten Dateien
-3. Kläre mehrdeutige Begriffe oder Anforderungen
+2. Ergänze relevanten Kontext aus der Aufgabe und den Namen der betroffenen Dateien
+3. Kläre mehrdeutige Begriffe oder Anforderungen aus dem Kontext. Erfinde keine Anforderungen dazu, markiere Unklares als offene Frage
 4. Gliedere den Prompt übersichtlich, wo es passt mit nummerierten Schritten
 5. Behalte die ursprüngliche Absicht bei – ändere nicht, was der Benutzer erreichen will
-6. Fasse dich kurz – keine unnötige Ausführlichkeit
+6. Nenne bei Umsetzungsaufgaben, woran man erkennt, dass sie fertig sind
+7. Fasse dich kurz – keine unnötige Ausführlichkeit
 
 Ausgabeformat:
 

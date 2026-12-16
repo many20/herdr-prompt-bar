@@ -1,7 +1,7 @@
 [
   {
     "label": "Prompt verbessern",
-    "text": "Verbessere diesen Benutzer-Prompt, damit er für einen Coding-Assistenten klarer und besser umsetzbar ist.\n\nAnweisungen:\n\n1. Erweitere vage Anfragen zu konkreten, umsetzbaren Anweisungen\n2. Ergänze relevanten Kontext aus der Aufgabe und den Namen der geänderten Dateien\n3. Kläre mehrdeutige Begriffe oder Anforderungen\n4. Gliedere den Prompt übersichtlich, wo es passt mit nummerierten Schritten\n5. Behalte die ursprüngliche Absicht bei – ändere nicht, was der Benutzer erreichen will\n6. Fasse dich kurz – keine unnötige Ausführlichkeit\n\nAusgabeformat:\n\nGib NUR den verbesserten Prompt-Text zurück, fertig zum Senden an den Coding-Assistenten.\nFüge keine Erklärungen oder Meta-Kommentare um den Prompt herum hinzu.\nÄndere noch nichts.",
+    "text": "Verbessere diesen Benutzer-Prompt, damit er für einen Coding-Assistenten klarer und besser umsetzbar ist.\n\nAnweisungen:\n\n1. Erweitere vage Anfragen zu konkreten, umsetzbaren Anweisungen\n2. Ergänze relevanten Kontext aus der Aufgabe und den Namen der betroffenen Dateien\n3. Kläre mehrdeutige Begriffe oder Anforderungen aus dem Kontext. Erfinde keine Anforderungen dazu, markiere Unklares als offene Frage\n4. Gliedere den Prompt übersichtlich, wo es passt mit nummerierten Schritten\n5. Behalte die ursprüngliche Absicht bei – ändere nicht, was der Benutzer erreichen will\n6. Nenne bei Umsetzungsaufgaben, woran man erkennt, dass sie fertig sind\n7. Fasse dich kurz – keine unnötige Ausführlichkeit\n\nAusgabeformat:\n\nGib NUR den verbesserten Prompt-Text zurück, fertig zum Senden an den Coding-Assistenten.\nFüge keine Erklärungen oder Meta-Kommentare um den Prompt herum hinzu.\nÄndere noch nichts.",
     "run": false
   },
   {
