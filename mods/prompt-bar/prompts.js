@@ -131,18 +131,29 @@ export function createInserter() {
 /** Auto-continue settings: check every 15 minutes, read the last 20 lines, send "weiter". */
 export const AUTO_CONTINUE = { intervalMs: 15 * 60 * 1000, text: "weiter", lines: 20 };
 
-/** An agent waits on a usage limit when it is not busy and its screen mentions a limit or quota. */
+/** Our own sent text as the terminal echoes it, e.g. "❯ weiter". */
+const OWN_INPUT = new RegExp(`^\\W*${AUTO_CONTINUE.text}\\s*$`);
+
+/**
+ * An agent waits on a usage limit when it is not busy and its screen mentions a limit or quota.
+ * Only text below our last "weiter" counts, so a resumed agent that finished is not pushed again.
+ */
 export function isLimited(status, screen) {
-  return (status === "idle" || status === "done") && /limit|quota/i.test(screen);
+  if (status !== "idle" && status !== "done") return false;
+  const lines = screen.split("\n");
+  let own = lines.length;
+  while (own-- > 0 && !OWN_INPUT.test(lines[own]));
+  return /limit|quota/i.test(lines.slice(own + 1).join("\n"));
 }
 
 /**
  * Sends AUTO_CONTINUE.text to every agent that waits on a usage limit. One failing agent does not stop the rest.
  * io: { agents(): { address, status }[], read(address), send(address, text), notify(message) }
- * read and send resolve to { code, stdout, stderr } like hc().
+ * read and send resolve to { code, stdout, stderr } like hc(). active() false ends the pass early.
  */
-export async function continueLimited(io) {
+export async function continueLimited(io, active = () => true) {
   for (const { address, status } of io.agents()) {
+    if (!active()) return;
     if (status !== "idle" && status !== "done") continue;
     try {
       const screen = await io.read(address);
@@ -150,7 +161,7 @@ export async function continueLimited(io) {
         io.notify(screen.stderr || screen.stdout);
         continue;
       }
-      if (!isLimited(status, screen.stdout)) continue;
+      if (!isLimited(status, screen.stdout) || !active()) continue;
       const sent = await io.send(address, AUTO_CONTINUE.text);
       if (sent.code !== 0) io.notify(sent.stderr || sent.stdout);
     } catch (err) {
@@ -174,9 +185,10 @@ export function createAutoContinue() {
     async toggle(io) {
       on = !on;
       const mine = ++generation;
-      while (on && generation === mine) {
-        await continueLimited(io);
-        await io.sleep(AUTO_CONTINUE.intervalMs);
+      const active = () => on && generation === mine;
+      while (active()) {
+        await continueLimited(io, active);
+        if (active()) await io.sleep(AUTO_CONTINUE.intervalMs);
       }
     },
   };

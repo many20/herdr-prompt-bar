@@ -377,3 +377,34 @@ test("toggling off and on during the wait leaves only one running loop", async (
   expect(io.agentCalls).toBe(2);
   expect(auto.on).toBe(true);
 });
+
+test("continueLimited ignores a limit message above our own weiter", async () => {
+  const io = autoIo(
+    [
+      { address: "a", status: "done" },
+      { address: "b", status: "idle" },
+    ],
+    {
+      a: "5-hour limit reached\n❯ weiter\nTests green. Push now?\n❯ ",
+      b: "limit reached\n❯ weiter\nlimit reached again\n❯ ",
+    },
+  );
+  await continueLimited(io);
+  expect(io.sends).toEqual([["b", "weiter"]]);
+});
+
+test("switching off during a pass stops sends to the remaining agents", async () => {
+  const auto = createAutoContinue();
+  const io = autoIo(
+    ["a", "b"].map((address) => ({ address, status: "idle" })),
+    { a: "limit", b: "limit" },
+  );
+  const read = io.read;
+  io.read = async (address) => {
+    if (address === "b") void auto.toggle(io);
+    return read(address);
+  };
+  io.sleep = () => new Promise(() => {});
+  await auto.toggle(io);
+  expect(io.sends).toEqual([["a", "weiter"]]);
+});
