@@ -14,6 +14,6 @@
   - [ ] ai factory
   - [ ] cli
 
-- [ ] timer der nach 5h weiter an den chat sendet
+- [x] timer der nach 5h weiter an den chat sendet – [Spec](docs/superpowers/specs/2026-12-19-auto-continue-design.md) · [Plan](docs/superpowers/plans/2026-12-19-auto-continue.md)
 
 - [ ] englische version anbieten, umschaltbar über options?

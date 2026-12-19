@@ -105,5 +105,19 @@ test("empty states preserve both rows and resolve removed selections", () => {
   bar.groups = [];
   tree = bar.render();
   expect(bar.activeGroupId).toBeNull();
-  expect(tree.nodes[1].nodes).toEqual([]);
+  expect(tree.nodes[1].nodes.map((node) => node.styles.id[0])).toEqual(["auto-continue"]);
+});
+
+test("auto-continue toggle sits at the end of the category row and shows its state", () => {
+  const bar = view();
+  const cx = { notify() {}, sleep: () => new Promise(() => {}), spawn: (fn) => fn(cx) };
+  let tree = bar.render();
+  expect(tree.nodes[1].nodes.at(-1).styles.id).toEqual(["auto-continue"]);
+  expect(find(tree, "auto-continue").nodes).toEqual(["⏱ Auto-weiter"]);
+  expect(find(tree, "auto-continue").styles.bg).toBeUndefined();
+  find(tree, "auto-continue").click(null, cx);
+  tree = bar.render();
+  expect(bar.auto.on).toBe(true);
+  expect(find(tree, "auto-continue").styles.bg).toEqual(["hover"]);
+  expect(find(tree, "auto-continue").styles.text_color).toEqual(["foreground"]);
 });

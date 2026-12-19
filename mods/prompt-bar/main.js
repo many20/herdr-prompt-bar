@@ -5,6 +5,8 @@ import { View, div } from "gpui-kit";
 import { h_flex, v_flex } from "gpui-base";
 import { agents, focused, hc, notify, run, theme } from "herdr";
 import {
+  AUTO_CONTINUE,
+  createAutoContinue,
   createInserter,
   createRunner,
   focusTarget,
@@ -21,6 +23,14 @@ const RUN_IO = {
   notify: (message) => notify({ title: "Prompt bar", body: message, level: "error" }),
 };
 
+const autoIo = (cx) => ({
+  agents: () => agents(),
+  read: (terminal) => hc(["read", terminal, "--lines", String(AUTO_CONTINUE.lines)]),
+  send: RUN_IO.send,
+  notify: RUN_IO.notify,
+  sleep: (ms) => cx.sleep(ms),
+});
+
 export default class PromptBar extends View {
   init() {
     this.groups = GROUPS;
@@ -28,6 +38,7 @@ export default class PromptBar extends View {
     this.categoryRevision = 0;
     this.insert = createInserter();
     this.runPrompt = createRunner();
+    this.auto = createAutoContinue();
   }
 
   selectCategory(groupId, cx) {
@@ -105,6 +116,16 @@ export default class PromptBar extends View {
         return button;
       }),
     );
+    const auto = this.button(t, "auto-continue", "⏱ Auto-weiter", (_, cx) =>
+      cx.spawn((cx) => {
+        const loop = this.auto.toggle(autoIo(cx));
+        cx.notify();
+        return loop;
+      }),
+    );
+    auto.border_1().border_color(this.auto.on ? t.border : t.surface);
+    if (this.auto.on) auto.bg(t.hover).text_color(t.foreground);
+    categories.child(auto);
     return bar.children([prompts, categories]);
   }
 }
