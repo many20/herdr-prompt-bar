@@ -127,3 +127,57 @@ export function createInserter() {
     }
   };
 }
+
+/** Auto-continue settings: check every 15 minutes, read the last 20 lines, send "weiter". */
+export const AUTO_CONTINUE = { intervalMs: 15 * 60 * 1000, text: "weiter", lines: 20 };
+
+/** An agent waits on a usage limit when it is not busy and its screen mentions a limit or quota. */
+export function isLimited(status, screen) {
+  return (status === "idle" || status === "done") && /limit|quota/i.test(screen);
+}
+
+/**
+ * Sends AUTO_CONTINUE.text to every agent that waits on a usage limit. One failing agent does not stop the rest.
+ * io: { agents(): { address, status }[], read(address), send(address, text), notify(message) }
+ * read and send resolve to { code, stdout, stderr } like hc().
+ */
+export async function continueLimited(io) {
+  for (const { address, status } of io.agents()) {
+    if (status !== "idle" && status !== "done") continue;
+    try {
+      const screen = await io.read(address);
+      if (screen.code !== 0) {
+        io.notify(screen.stderr || screen.stdout);
+        continue;
+      }
+      if (!isLimited(status, screen.stdout)) continue;
+      const sent = await io.send(address, AUTO_CONTINUE.text);
+      if (sent.code !== 0) io.notify(sent.stderr || sent.stdout);
+    } catch (err) {
+      io.notify(String(err));
+    }
+  }
+}
+
+/**
+ * Returns { on, toggle(io) }. Switching on checks at once, then every AUTO_CONTINUE.intervalMs until switched off.
+ * Each switch-on starts a new generation, so a loop still sleeping from an earlier one ends when it wakes.
+ * io: as for continueLimited, plus sleep(ms): Promise
+ */
+export function createAutoContinue() {
+  let on = false;
+  let generation = 0;
+  return {
+    get on() {
+      return on;
+    },
+    async toggle(io) {
+      on = !on;
+      const mine = ++generation;
+      while (on && generation === mine) {
+        await continueLimited(io);
+        await io.sleep(AUTO_CONTINUE.intervalMs);
+      }
+    },
+  };
+}

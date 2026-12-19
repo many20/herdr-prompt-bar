@@ -7,6 +7,10 @@ import {
   createInserter,
   createRunner,
   focusTarget,
+  isLimited,
+  continueLimited,
+  createAutoContinue,
+  AUTO_CONTINUE,
 } from "../mods/prompt-bar/prompts.js";
 
 function catalogFixture() {
@@ -275,4 +279,101 @@ test("does nothing without a focused agent", async () => {
   await createInserter()("P", io);
   expect(io.pasted).toEqual([]);
   expect(io.clip).toBe("ALT");
+});
+
+function autoIo(list, screens, { readFails = {}, sendFails = {} } = {}) {
+  const io = {
+    reads: [],
+    sends: [],
+    notes: [],
+    agentCalls: 0,
+    agents: () => {
+      io.agentCalls++;
+      return list;
+    },
+    read: async (address) => {
+      io.reads.push(address);
+      if (readFails[address] === "throw") throw new Error("read crashed");
+      if (readFails[address]) return { code: 1, stdout: "", stderr: readFails[address] };
+      return { code: 0, stdout: screens[address] ?? "", stderr: "" };
+    },
+    send: async (address, text) => {
+      io.sends.push([address, text]);
+      if (sendFails[address]) return { code: 1, stdout: "", stderr: sendFails[address] };
+      return { code: 0, stdout: "", stderr: "" };
+    },
+    notify: (message) => io.notes.push(message),
+  };
+  return io;
+}
+
+test("isLimited needs an idle or done agent showing limit or quota", () => {
+  expect(isLimited("idle", "Usage LIMIT reached")).toBe(true);
+  expect(isLimited("done", "quota exceeded")).toBe(true);
+  expect(isLimited("working", "limit")).toBe(false);
+  expect(isLimited("blocked", "limit")).toBe(false);
+  expect(isLimited("idle", "All tests pass")).toBe(false);
+});
+
+test("continueLimited sends weiter only to limited agents and never reads busy ones", async () => {
+  const io = autoIo(
+    [
+      { address: "a", status: "idle" },
+      { address: "b", status: "done" },
+      { address: "c", status: "working" },
+      { address: "d", status: "blocked" },
+    ],
+    { a: "5-hour limit reached", b: "All done", c: "limit", d: "limit" },
+  );
+  await continueLimited(io);
+  expect(io.reads).toEqual(["a", "b"]);
+  expect(io.sends).toEqual([["a", "weiter"]]);
+  expect(io.notes).toEqual([]);
+});
+
+test("continueLimited reports read and send failures and keeps going", async () => {
+  const io = autoIo(
+    ["a", "b", "c", "d"].map((address) => ({ address, status: "idle" })),
+    { c: "limit", d: "limit" },
+    { readFails: { a: "throw", b: "gone" }, sendFails: { c: "busy" } },
+  );
+  await continueLimited(io);
+  expect(io.sends).toEqual([
+    ["c", "weiter"],
+    ["d", "weiter"],
+  ]);
+  expect(io.notes).toHaveLength(3);
+  expect(io.notes.join("\n")).toContain("read crashed");
+  expect(io.notes.join("\n")).toContain("gone");
+  expect(io.notes.join("\n")).toContain("busy");
+});
+
+test("auto continue checks at once, repeats after the interval and stops when off", async () => {
+  const auto = createAutoContinue();
+  const io = autoIo([], {});
+  const waits = [];
+  io.sleep = async (ms) => {
+    waits.push(ms);
+    if (waits.length === 2) await auto.toggle(io);
+  };
+  await auto.toggle(io);
+  expect(waits).toEqual([AUTO_CONTINUE.intervalMs, AUTO_CONTINUE.intervalMs]);
+  expect(io.agentCalls).toBe(2);
+  expect(auto.on).toBe(false);
+});
+
+test("toggling off and on during the wait leaves only one running loop", async () => {
+  const auto = createAutoContinue();
+  let wake;
+  const io = autoIo([], {});
+  io.sleep = () => new Promise((resolve) => (wake = resolve));
+  const first = auto.toggle(io);
+  await Promise.resolve();
+  const firstWake = wake;
+  await auto.toggle(io);
+  void auto.toggle({ ...io, sleep: () => new Promise(() => {}) });
+  firstWake();
+  await first;
+  expect(io.agentCalls).toBe(2);
+  expect(auto.on).toBe(true);
 });
