@@ -10,6 +10,7 @@
     "lint:fix": "oxlint --fix mods scripts tests",
     "check": "pnpm run format:check && pnpm run lint && pnpm run check:prompts",
     "check:prompts": "tsc --project jsconfig.prompts.json",
+    "install-better-mods": "bun scripts/install-better-mods.js",
     "update-mod": "bun scripts/update-mod.js",
     "update-layout": "bun scripts/update-layout.js",
     "update": "pnpm run update-mod && pnpm run update-layout"

@@ -16,6 +16,14 @@ Danach mit `herdr-app check <herdr-home>/mods/prompt-bar` und `herdr-app status`
 
 Die Leiste benötigt 72 logische Pixel (zwei Zeilen à 36). Beide Repo-Layouts enthalten diese Höhe. `bun run update-mod` kopiert keine Layouts: Ein installiertes Layout mit 36 Pixeln muss gesondert angepasst oder durch eine sichere Kopie des aktualisierten Layouts ersetzt werden. Estro zeigt die Leiste über der Statusleiste; das ältere Layout behält seine Einbettung auf Wurzelebene.
 
+### Better-Mods installieren
+
+```sh
+pnpm run install-better-mods
+```
+
+Installiert die sieben Better-Mods, die das Estro-Layout voraussetzt, in der in [MODS.md](MODS.md) festgelegten Version. Benötigt Git und Internetzugang; `HERDR_APP_HOME` wird berücksichtigt. Vorhandene Einstellungen (`settings` in `mod.json`) bleiben erhalten, geänderte Mods werden vorher unter `<herdr-home>/backups/mods-<ID>` gesichert, unveränderte übersprungen. Liegt unter einem der Namen ein fremder Mod, bricht das Skript vor jeder Änderung ab. Prompt Bar und Layout überträgt anschließend `pnpm run update`; das Layout aktiviert `herdr-app do layout.switch --name estro`.
+
 ### Layout separat aktualisieren
 
 ```sh

@@ -72,6 +72,8 @@ Prüfe vor Änderungen alle Zielordner. Bereits vorhandene Mods dürfen nur aktu
 
 ## 3. Mods installieren oder aktualisieren
 
+Kurzweg mit Bun: `pnpm run install-better-mods` lädt den oben festgelegten Commit selbst herunter und erledigt Download, Sicherung und Installation der sieben Better-Mods; `pnpm run update-mod` überträgt danach die Prompt Bar. Bei einem Versionswechsel muss auch `COMMIT` in [scripts/install-better-mods.js](scripts/install-better-mods.js) angepasst werden. Die manuellen Schritte bleiben als Alternative bestehen.
+
 Der folgende Block sichert vorhandene Zielordner und erhält bei Better-Mods den bisherigen `settings`-Block. Gleiche lokale Prompt-Anpassungen vor dem Kopieren mit `mods/prompt-bar/prompt-data.js` im Repo ab. Bei einer Migration von der alten Markdown-Version sichere zusätzlich die installierte `prompts.md` und übernimm dortige eigene Änderungen; diese Datei wird künftig nicht mehr gelesen.
 
 ```powershell
