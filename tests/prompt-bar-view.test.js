@@ -31,6 +31,7 @@ mock.module("herdr", () => ({
   agents: () => live.agents,
   terminals: () => live.terminals,
   focused: () => live.focused,
+  knownAgents: async () => [{ key: "claude" }, { key: "codex" }],
   hc: () => {
     throw new Error("Unexpected send");
   },
@@ -48,7 +49,7 @@ const find = (node, id) =>
     : undefined;
 const view = () => {
   const bar = new PromptBar();
-  bar.init();
+  bar.init({}, { spawn: (fn) => fn() });
   return bar;
 };
 
@@ -124,10 +125,13 @@ test("auto-continue toggle sits at the end of the category row and shows its sta
   expect(find(tree, "auto-continue").styles.text_color).toEqual(["foreground"]);
 });
 
-test("paste targets agents with or without a status report, but never shells", () => {
-  const io = view().io({});
-  const terminal = (address, agent) => ({ address, status: null, program: { agent } });
-  live.terminals = [terminal("t1", true), terminal("t2", false), { address: "t3" }];
+test("paste targets agents with or without a status report, but never shells", async () => {
+  const bar = view();
+  await Promise.resolve(); // let init receive the known agents
+  const io = bar.io({});
+  // Herdr reports agent: false for a recognized agent that sends no status, as seen on Windows ARM.
+  const terminal = (address, key) => ({ address, status: null, program: { key, agent: false } });
+  live.terminals = [terminal("t1", "claude"), terminal("t2", "shell"), { address: "t3" }];
   live.agents = [{ address: "t3", status: "idle" }];
   const hasTarget = (focus) => {
     live.focused = focus;

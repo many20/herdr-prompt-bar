@@ -3,7 +3,7 @@
 
 import { View, div } from "gpui-kit";
 import { h_flex, v_flex } from "gpui-base";
-import { agents, focused, hc, notify, run, terminals, theme } from "herdr";
+import { agents, focused, hc, knownAgents, notify, run, terminals, theme } from "herdr";
 import {
   AUTO_CONTINUE,
   createAutoContinue,
@@ -32,13 +32,21 @@ const autoIo = (cx) => ({
 });
 
 export default class PromptBar extends View {
-  init() {
+  init(_props, cx) {
     this.groups = GROUPS;
     this.activeGroupId = selectGroup(this.groups, null)?.id ?? null;
     this.categoryRevision = 0;
     this.insert = createInserter();
     this.runPrompt = createRunner();
     this.auto = createAutoContinue();
+    this.agentKeys = new Set();
+    cx.spawn(async () => {
+      try {
+        this.agentKeys = new Set((await knownAgents()).map(({ key }) => key));
+      } catch (err) {
+        RUN_IO.notify(String(err));
+      }
+    });
   }
 
   selectCategory(groupId, cx) {
@@ -53,12 +61,14 @@ export default class PromptBar extends View {
   io(cx) {
     return {
       // agents() only lists terminals that report a status, which Claude Code on Windows may not do;
-      // program.agent also recognizes an agent by the process running in the terminal.
+      // program.key names the running process, but program.agent stays false without a status.
       hasTarget: () => {
         const target = focusTarget(focused());
         return (
           agents().some((a) => a.address === target) ||
-          terminals().some((term) => term.address === target && term.program?.agent === true)
+          terminals().some(
+            (term) => term.address === target && this.agentKeys.has(term.program?.key),
+          )
         );
       },
       read: () => cx.read_from_clipboard(),
