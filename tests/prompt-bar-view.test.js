@@ -18,6 +18,7 @@ function element() {
 }
 mock.module("gpui-kit", () => ({ View: class {}, div: element }));
 mock.module("gpui-base", () => ({ h_flex: element, v_flex: element }));
+const live = { agents: [], terminals: [], focused: null };
 mock.module("herdr", () => ({
   theme: () => ({
     surface: "surface",
@@ -27,8 +28,9 @@ mock.module("herdr", () => ({
     hover: "hover",
     dim: "dim",
   }),
-  agents: () => [],
-  focused: () => null,
+  agents: () => live.agents,
+  terminals: () => live.terminals,
+  focused: () => live.focused,
   hc: () => {
     throw new Error("Unexpected send");
   },
@@ -120,4 +122,24 @@ test("auto-continue toggle sits at the end of the category row and shows its sta
   expect(bar.auto.on).toBe(true);
   expect(find(tree, "auto-continue").styles.bg).toEqual(["hover"]);
   expect(find(tree, "auto-continue").styles.text_color).toEqual(["foreground"]);
+});
+
+test("paste targets agents with or without a status report, but never shells", () => {
+  const io = view().io({});
+  const terminal = (address, agent) => ({ address, status: null, program: { agent } });
+  live.terminals = [terminal("t1", true), terminal("t2", false), { address: "t3" }];
+  live.agents = [{ address: "t3", status: "idle" }];
+  const hasTarget = (focus) => {
+    live.focused = focus;
+    return io.hasTarget();
+  };
+  try {
+    expect(hasTarget({ terminal: "t1", shown: null })).toBe(true);
+    expect(hasTarget({ terminal: "t2", shown: null })).toBe(false);
+    expect(hasTarget({ terminal: "t3", shown: null })).toBe(true);
+    expect(hasTarget({ terminal: "t1", shown: "t2" })).toBe(false);
+    expect(hasTarget(null)).toBe(false);
+  } finally {
+    Object.assign(live, { agents: [], terminals: [], focused: null });
+  }
 });

@@ -3,7 +3,7 @@
 
 import { View, div } from "gpui-kit";
 import { h_flex, v_flex } from "gpui-base";
-import { agents, focused, hc, notify, run, theme } from "herdr";
+import { agents, focused, hc, notify, run, terminals, theme } from "herdr";
 import {
   AUTO_CONTINUE,
   createAutoContinue,
@@ -52,8 +52,15 @@ export default class PromptBar extends View {
   // Agents only: a plain shell without bracketed paste would run each pasted line.
   io(cx) {
     return {
-      // focused().agent only names agent blocks; agents() lists every terminal that reports a status
-      hasTarget: () => agents().some((a) => a.address === focusTarget(focused())),
+      // agents() only lists terminals that report a status, which Claude Code on Windows may not do;
+      // program.agent also recognizes an agent by the process running in the terminal.
+      hasTarget: () => {
+        const target = focusTarget(focused());
+        return (
+          agents().some((a) => a.address === target) ||
+          terminals().some((term) => term.address === target && term.program?.agent === true)
+        );
+      },
       read: () => cx.read_from_clipboard(),
       write: (text) => cx.write_to_clipboard(text),
       paste: () => run("terminal.paste"),

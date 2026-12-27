@@ -35,13 +35,13 @@ Restrisiko (bekannt): Steht in den letzten Zeilen eines fertigen Agenten zufäll
 
 ## Betrachtete Ansätze
 
-| Ansatz                     | Abwägung                                                                                             |
-| -------------------------- | ---------------------------------------------------------------------------------------------------- |
-| Ein Schalter für alle      | Gewählt. Einfachste Bedienung, deckt mehrere Agenten und wiederholte Limits ab.                      |
-| Pro Agent scharf schalten  | Mehr Kontrolle, aber Zustand pro Agent merken und anzeigen.                                          |
-| Immer an, ohne Schalter    | Noch einfacher, sendet aber auch, wenn Mario am Platz ist und das Limit selbst sieht.                 |
-| Reset-Uhrzeit auslesen     | Verworfen: Wortlaut und Zeitformat je Agent/Version verschieden, Parser bricht bei Textänderungen.   |
-| Nur Zustand, ohne Stichwort | Verworfen: würde auch fertige Agenten weitermachen lassen.                                           |
+| Ansatz                      | Abwägung                                                                                           |
+| --------------------------- | -------------------------------------------------------------------------------------------------- |
+| Ein Schalter für alle       | Gewählt. Einfachste Bedienung, deckt mehrere Agenten und wiederholte Limits ab.                    |
+| Pro Agent scharf schalten   | Mehr Kontrolle, aber Zustand pro Agent merken und anzeigen.                                        |
+| Immer an, ohne Schalter     | Noch einfacher, sendet aber auch, wenn Mario am Platz ist und das Limit selbst sieht.              |
+| Reset-Uhrzeit auslesen      | Verworfen: Wortlaut und Zeitformat je Agent/Version verschieden, Parser bricht bei Textänderungen. |
+| Nur Zustand, ohne Stichwort | Verworfen: würde auch fertige Agenten weitermachen lassen.                                         |
 
 ## Claudes Festlegungen (vom Benutzer zu prüfen)
 

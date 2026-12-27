@@ -33,10 +33,12 @@
 ### Task 1: Erkennungs- und Timerlogik
 
 **Dateien:**
+
 - Ändern: `mods/prompt-bar/prompts.js` (am Dateiende anhängen)
 - Test: `tests/prompts.test.js`
 
 **Schnittstellen:**
+
 - Erzeugt:
   - `export const AUTO_CONTINUE = { intervalMs: 900000, text: "weiter", lines: 20 }`
   - `export function isLimited(status: string, screen: string): boolean`
@@ -107,11 +109,13 @@ git commit -m "feat: add auto-continue logic for usage limits"
 ### Task 2: Schalter in der Leiste und Doku
 
 **Dateien:**
+
 - Ändern: `mods/prompt-bar/main.js`
 - Test: `tests/prompt-bar-view.test.js`
 - Ändern: `README.md` (Abschnitt „Verhalten“), `TODO.md`
 
 **Schnittstellen:**
+
 - Nutzt: `createAutoContinue`, `AUTO_CONTINUE` aus Task 1.
 - Erzeugt: Button mit `id` `"auto-continue"` am Ende der Kategorie-Zeile, Label `"⏱ Auto-weiter"`.
 
