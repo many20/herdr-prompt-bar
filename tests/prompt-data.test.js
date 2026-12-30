@@ -36,21 +36,31 @@ test("preserves the reviewed prompts by ID", () => {
 
 test("includes the new paste prompts in the configured categories", () => {
   const items = normalizeCatalog(catalog);
-  expect(items).toHaveLength(24);
+  expect(items).toHaveLength(33);
   expect(catalog.groups.map(({ id, label }) => ({ id, label }))).toEqual([
     { id: "general", label: "Allgemein" },
     { id: "spec-driven-dev", label: "Spec Driven Dev" },
     { id: "rework", label: "Rework" },
+    { id: "standard-tasks", label: "Standardaufgaben" },
     { id: "testing", label: "Testing" },
     { id: "ai-factory", label: "AI Factory" },
     { id: "cli", label: "CLI" },
   ]);
-  expect(catalog.groups.map(({ prompts }) => prompts.length)).toEqual([6, 6, 5, 2, 3, 2]);
+  expect(catalog.groups.map(({ prompts }) => prompts.length)).toEqual([6, 6, 5, 9, 2, 3, 2]);
   for (const id of [
     "optimize",
     "update-deps",
     "optimize-docker-build",
     "optimize-deployment",
+    "docker-setup",
+    "deps-update",
+    "ci-fix",
+    "todo-abgleich",
+    "doku-abgleich",
+    "release-vorbereiten",
+    "security-check",
+    "staging-update",
+    "staging-check",
     "e2e-playwright",
     "unit-tests",
     "design-workflow",

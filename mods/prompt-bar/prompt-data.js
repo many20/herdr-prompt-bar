@@ -236,6 +236,67 @@ Erstelle einen schrittweisen Migrationsplan mit betroffenen Dateien und überpr�
       ],
     },
     {
+      id: "standard-tasks",
+      label: "Standardaufgaben",
+      // The steps live in the skills of herdr-agent-koordinator, linked for Claude Code only.
+      prompts: [
+        {
+          id: "docker-setup",
+          label: "Docker",
+          action: "paste",
+          text: "Lade den Skill docker-setup und führe ihn für dieses Repo aus.",
+        },
+        {
+          id: "deps-update",
+          label: "Deps",
+          action: "paste",
+          text: "Lade den Skill deps-update und führe ihn für dieses Repo aus.",
+        },
+        {
+          id: "ci-fix",
+          label: "CI",
+          action: "paste",
+          text: "Lade den Skill ci-fix und führe ihn für dieses Repo aus.",
+        },
+        {
+          id: "todo-abgleich",
+          label: "TODO",
+          action: "paste",
+          text: "Lade den Skill todo-abgleich und führe ihn für dieses Repo aus.",
+        },
+        {
+          id: "doku-abgleich",
+          label: "Doku",
+          action: "paste",
+          text: "Lade den Skill doku-abgleich und führe ihn für dieses Repo aus.",
+        },
+        {
+          id: "release-vorbereiten",
+          label: "Release",
+          action: "paste",
+          text: "Lade den Skill release-vorbereiten und führe ihn für dieses Repo aus.",
+        },
+        {
+          id: "security-check",
+          label: "Security",
+          action: "paste",
+          text: "Lade den Skill security-check und führe ihn für dieses Repo aus.",
+        },
+        {
+          id: "staging-update",
+          label: "Staging",
+          action: "paste",
+          text: "Lade den Skill staging-update und führe ihn für das Staging dieses Projekts aus.",
+        },
+        {
+          id: "staging-check",
+          label: "Staging-Check",
+          action: "paste",
+          text: "Lade den Skill staging-check und führe ihn für das Staging dieses Projekts aus.",
+        },
+      ],
+    },
+    {
       id: "testing",
       label: "Testing",
       prompts: [
