@@ -6,7 +6,8 @@ import {
   terminalFolder,
 } from "../mods/prompt-bar/editors.js";
 
-const BIN = "C:\\Users\\Jo Ä\\bin";
+// where.exe answers in the OEM code page, so an umlaut in a folder arrives broken.
+const BIN = "C:\\Users\\J\uFFFD\\bin";
 const ok = (stdout) => ({ code: 0, stdout, stderr: "" });
 const missing = { code: 1, stdout: "", stderr: "not found" };
 
@@ -20,8 +21,8 @@ test("finds installed editors in order and skips the extensionless shell script"
   });
   expect(calls).toContainEqual(["where.exe", "$PATH:rscode"]);
   expect(found.map(({ id, path }) => [id, path])).toEqual([
-    ["vscode", `${BIN}\\code.cmd`],
-    ["zed", `${BIN}\\zed.exe`],
+    ["vscode", "code.cmd"],
+    ["zed", "zed.exe"],
   ]);
 });
 
@@ -57,12 +58,14 @@ test("resolves the live folder, a shown replacement and rejects remote terminals
   expect(terminalFolder({ ...focus, shown: "vps/t2" }, terminals)).toEqual(remote);
   const unknown = { error: "Der Ordner des aktiven Terminals ist unbekannt." };
   expect(terminalFolder(null, terminals)).toEqual(unknown);
+  // A focused mod pane has a folder but no terminal, and its machine is unknown.
+  expect(terminalFolder({ ...focus, terminal: null }, terminals)).toEqual(unknown);
   expect(terminalFolder({ ...focus, cwd: null }, terminals)).toEqual(unknown);
   expect(terminalFolder({ ...focus, shown: "t9" }, terminals)).toEqual(unknown);
 });
 
 test("passes the folder as one argument and reports every failure", async () => {
-  const editor = { label: "VS Code", path: `${BIN}\\code.cmd` };
+  const editor = { label: "VS Code", path: "code.cmd" };
   const folder = "C:\\a b & 100%PATH% ä";
   const calls = [];
   const messages = [];

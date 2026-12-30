@@ -17,7 +17,7 @@
 - Eine Auswahl für alle Projekte, gespeichert unter `prompt-bar.editor`.
 - Remote-Terminals öffnen nie einen lokalen Ordner.
 - Ordner immer als einzelnes Argument an `exec`, nie über `cmd /c` oder eine zusammengesetzte Befehlszeile.
-- Läuft unter Windows, Linux und macOS: Suche mit `where.exe`, sonst mit `which`; gestartet wird immer der gefundene Pfad.
+- Läuft unter Windows, Linux und macOS: Suche mit `where.exe`, sonst mit `which`; gestartet wird unter Windows der gefundene Dateiname (`where.exe` verfälscht Umlaute in Ordnern), sonst der Pfad.
 - Keine neuen Abhängigkeiten. Code und Kommentare englisch, Doku und sichtbare Texte dieses Buttons deutsch. Zeilenenden LF.
 
 ## Review-Fokus

@@ -14,14 +14,18 @@ async function findCommand(exec, command) {
     // "$PATH:" keeps where.exe from also searching the current folder.
     const found = lines(await exec("where.exe", [`$PATH:${command}`]));
     // VS Code puts an extensionless shell script first, which Windows cannot start.
-    return found.find((path) => /\.(?:exe|cmd|bat)$/i.test(path));
+    // Keep only the file name: where.exe garbles umlauts in folders, and exec searches PATH itself.
+    return found
+      .find((path) => /\.(?:exe|cmd|bat)$/i.test(path))
+      ?.split("\\")
+      .pop();
   } catch {
     // Only Windows has where.exe.
     return lines(await exec("which", [command]))[0];
   }
 }
 
-/** The editors on PATH with their launcher `path`; a lookup that cannot run counts as not installed. */
+/** The editors on PATH with their launcher `path` (on Windows its file name); a lookup that cannot run counts as not installed. */
 export async function findEditors(exec) {
   const paths = await Promise.all(
     EDITORS.map(({ command }) => findCommand(exec, command).catch(() => undefined)),
@@ -39,9 +43,10 @@ export function terminalFolder(focus, terminals) {
   const address = focusTarget(focus);
   // Terminals on other machines are addressed as "machine/address".
   if (address?.includes("/")) return { error: "Remote-Ordner können nicht lokal geöffnet werden." };
+  // Mod panes report a folder without a terminal; it may belong to another machine.
   const folder = focus?.shown
     ? terminals.find((terminal) => terminal.address === address)?.cwd
-    : focus?.cwd;
+    : address && focus.cwd;
   return folder ? { folder } : { error: "Der Ordner des aktiven Terminals ist unbekannt." };
 }
 
