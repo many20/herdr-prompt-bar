@@ -1,9 +1,22 @@
 // Prompt bar: buttons that paste stored prompts into the focused terminal without submitting,
-// or run prompts with action "run" there (text plus Enter).
+// or run prompts with action "run" there (text plus Enter), and a button that opens its folder in an editor.
 
-import { View, div } from "gpui-kit";
-import { h_flex, v_flex } from "gpui-base";
-import { agents, focused, hc, knownAgents, notify, run, terminals, theme } from "herdr";
+import { View, div, svg } from "gpui-kit";
+import { h_flex, v_flex, Popover } from "gpui-base";
+import {
+  agents,
+  exec,
+  focused,
+  hc,
+  knownAgents,
+  notify,
+  run,
+  setShared,
+  shared,
+  terminals,
+  theme,
+} from "herdr";
+import { findEditors, openEditor, selectEditor, terminalFolder } from "./editors.js";
 import {
   AUTO_CONTINUE,
   createAutoContinue,
@@ -23,6 +36,10 @@ const RUN_IO = {
   notify: (message) => notify({ title: "Prompt bar", body: message, level: "error" }),
 };
 
+const EDITOR_KEY = "prompt-bar.editor";
+const EDITOR_IO = { exec, notify: RUN_IO.notify };
+const editorIcon = (editor) => svg(`mods/prompt-bar/icons/${editor.id}.svg`).size(16).flex_none();
+
 const autoIo = (cx) => ({
   agents: () => agents(),
   read: (terminal) => hc(["read", terminal, "--lines", String(AUTO_CONTINUE.lines)]),
@@ -40,6 +57,14 @@ export default class PromptBar extends View {
     this.runPrompt = createRunner();
     this.auto = createAutoContinue();
     this.agentKeys = new Set();
+    this.editors = [];
+    this.editorMenuOpen = false;
+    this.editorTarget = null;
+    this.editorFocus = cx.focus_handle();
+    cx.spawn(async (cx) => {
+      this.editors = await findEditors(exec);
+      cx.notify();
+    });
     cx.spawn(async () => {
       try {
         this.agentKeys = new Set((await knownAgents()).map(({ key }) => key));
@@ -90,6 +115,75 @@ export default class PromptBar extends View {
       .hover((s) => s.bg(t.hover).text_color(t.foreground))
       .on_click(onClick)
       .child(label);
+  }
+
+  toggleEditorMenu(open, cx) {
+    // The open menu takes the keyboard, so remember the terminal's folder first.
+    if (open) this.editorTarget = terminalFolder(focused(), terminals());
+    this.editorMenuOpen = open;
+    cx.notify();
+  }
+
+  editorMenu(t, selected) {
+    return v_flex()
+      .id("editor-menu-body")
+      .w(160)
+      .p(5)
+      .gap(1)
+      .rounded(8)
+      .border_1()
+      .border_color(t.border)
+      .bg(t.popover)
+      .text_color(t.foreground)
+      .text_size(12)
+      .track_focus(this.editorFocus)
+      .on_key_down((event, cx) => {
+        if (event.key !== "escape") return;
+        cx.stop_propagation();
+        this.toggleEditorMenu(false, cx);
+      })
+      .children(
+        this.editors.map((editor) => {
+          const option = h_flex()
+            .id(`editor-${editor.id}`)
+            .px(8)
+            .py(4)
+            .gap(8)
+            .items_center()
+            .rounded(5)
+            .cursor_pointer()
+            .role("menu_item_radio")
+            .aria_selected(editor === selected)
+            .hover((s) => s.bg(t.hover))
+            .on_click((_, cx) => {
+              setShared(EDITOR_KEY, editor.id);
+              this.toggleEditorMenu(false, cx);
+              return cx.spawn(() => openEditor(editor, this.editorTarget, EDITOR_IO));
+            })
+            .child(editorIcon(editor))
+            .child(div().flex_1().child(editor.label));
+          if (editor === selected) option.child("✓");
+          return option;
+        }),
+      );
+  }
+
+  editorButton(t, selected) {
+    const title = `In ${selected.label} öffnen · Rechtsklick: Editor wechseln`;
+    const trigger = this.button(t, "open-editor", editorIcon(selected), (_, cx) =>
+      cx.spawn(() => openEditor(selected, terminalFolder(focused(), terminals()), EDITOR_IO)),
+    )
+      .tooltip(title)
+      .accessibility_label(title);
+    const popover = Popover.new("editor-menu")
+      .open(this.editorMenuOpen)
+      .anchor("bottom_left")
+      .mouse_button("right")
+      .track_focus(this.editorFocus)
+      .on_open_change((open, cx) => this.toggleEditorMenu(open, cx))
+      .trigger(trigger);
+    if (this.editorMenuOpen) popover.content(this.editorMenu(t, selected));
+    return popover;
   }
 
   render() {
@@ -143,6 +237,17 @@ export default class PromptBar extends View {
     auto.border_1().border_color(this.auto.on ? t.border : t.surface);
     if (this.auto.on) auto.bg(t.hover).text_color(t.foreground);
     categories.child(auto);
-    return bar.children([prompts, categories]);
+    const editor = selectEditor(this.editors, shared(EDITOR_KEY));
+    if (!editor) return bar.children([prompts, categories]);
+    const cell = h_flex()
+      .h(36)
+      .flex_none()
+      .pl(12)
+      .items_center()
+      .border_t(1)
+      .border_color(t.border);
+    cell.child(this.editorButton(t, editor));
+    const bottom = h_flex().h(36).flex_none();
+    return bar.children([prompts, bottom.children([cell, categories.flex_1().min_w(0)])]);
   }
 }

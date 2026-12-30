@@ -1,4 +1,4 @@
-import { test, expect, mock } from "bun:test";
+import { afterEach, test, expect, mock } from "bun:test";
 
 function element() {
   const node = { nodes: [], styles: {} };
@@ -16,9 +16,25 @@ function element() {
   });
   return proxy;
 }
-mock.module("gpui-kit", () => ({ View: class {}, div: element }));
-mock.module("gpui-base", () => ({ h_flex: element, v_flex: element }));
-const live = { agents: [], terminals: [], focused: null };
+mock.module("gpui-kit", () => ({
+  View: class {},
+  div: element,
+  svg: (path) => element().path(path),
+}));
+mock.module("gpui-base", () => ({
+  h_flex: element,
+  v_flex: element,
+  Popover: { new: (id) => element().id(id) },
+}));
+const idle = () => ({
+  agents: [],
+  terminals: [],
+  focused: null,
+  shared: {},
+  exec: async () => ({ code: 1, stdout: "", stderr: "" }),
+});
+const live = idle();
+afterEach(() => Object.assign(live, idle()));
 mock.module("herdr", () => ({
   theme: () => ({
     surface: "surface",
@@ -32,6 +48,11 @@ mock.module("herdr", () => ({
   terminals: () => live.terminals,
   focused: () => live.focused,
   knownAgents: async () => [{ key: "claude" }, { key: "codex" }],
+  exec: (...args) => live.exec(...args),
+  shared: (key) => live.shared[key],
+  setShared: (key, value) => {
+    live.shared[key] = value;
+  },
   hc: () => {
     throw new Error("Unexpected send");
   },
@@ -49,7 +70,8 @@ const find = (node, id) =>
     : undefined;
 const view = () => {
   const bar = new PromptBar();
-  bar.init({}, { spawn: (fn) => fn() });
+  const cx = { notify() {}, focus_handle: () => ({}), spawn: (fn) => fn(cx) };
+  bar.init({}, cx);
   return bar;
 };
 
@@ -146,4 +168,54 @@ test("paste targets agents with or without a status report, but never shells", a
   } finally {
     Object.assign(live, { agents: [], terminals: [], focused: null });
   }
+});
+
+const EDITORS = [
+  { id: "vscode", label: "VS Code", path: "code.cmd" },
+  { id: "rscode", label: "RSCode", path: "rscode.cmd" },
+];
+const editorView = async () => {
+  const bar = view();
+  await Bun.sleep(0); // let the lookup started by init finish first
+  bar.editors = EDITORS;
+  const opened = [];
+  live.shared = {};
+  live.focused = { terminal: "t1", shown: null, cwd: "C:\\repo" };
+  live.exec = async (...args) => {
+    opened.push(args);
+    return { code: 0, stdout: "", stderr: "" };
+  };
+  const cx = { notify() {}, spawn: (fn) => fn(cx) };
+  const popover = () => bar.render().nodes[1].nodes[0].nodes[0];
+  return { bar, opened, cx, popover };
+};
+
+test("editor button is fixed before the categories and opens the terminal folder", async () => {
+  const { bar, opened, cx, popover } = await editorView();
+  const button = popover().styles.trigger[0];
+  const title = "In VS Code öffnen · Rechtsklick: Editor wechseln";
+  expect(button.styles.tooltip).toEqual([title]);
+  expect(button.styles.accessibility_label).toEqual([title]);
+  expect(button.nodes[0].styles.path).toEqual(["mods/prompt-bar/icons/vscode.svg"]);
+  expect(bar.render().nodes[1].nodes[1].styles.id).toEqual(["prompt-categories"]);
+  await button.click(null, cx);
+  expect(opened).toEqual([["code.cmd", ["C:\\repo"]]]);
+});
+
+test("menu choice opens the folder focused before the menu and is remembered", async () => {
+  const { opened, cx, popover } = await editorView();
+  expect(popover().styles.mouse_button).toEqual(["right"]);
+  popover().styles.on_open_change[0](true, cx);
+  live.focused = null; // the open menu holds the keyboard
+  const menu = popover().styles.content[0];
+  expect(find(menu, "editor-vscode").styles.aria_selected).toEqual([true]);
+  expect(find(menu, "editor-rscode").styles.aria_selected).toEqual([false]);
+  expect(find(menu, "editor-zed")).toBeUndefined();
+  await find(menu, "editor-rscode").click(null, cx);
+  expect(opened).toEqual([["rscode.cmd", ["C:\\repo"]]]);
+  expect(live.shared["prompt-bar.editor"]).toBe("rscode");
+  expect(popover().styles.open).toEqual([false]);
+  expect(popover().styles.trigger[0].nodes[0].styles.path).toEqual([
+    "mods/prompt-bar/icons/rscode.svg",
+  ]);
 });
